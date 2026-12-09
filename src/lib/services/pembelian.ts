@@ -9,6 +9,7 @@ import {
   catat, opsTeks, semuaLokasi, wajibIzin, wajibIzinGudang, wajibIzinSite, wajibNonNegatif, wajibPositif,
   wajibTanggal, wajibTeks, type Ktx,
 } from "./konteks";
+import { batasHal } from "../paginasi";
 
 // ------------------------------------------------------------------ util
 export interface BarisHargaInput { qty: number; harga: number; diskonBentuk: BentukDiskon; diskonNilai: number }
@@ -75,15 +76,15 @@ export async function putusPR(k: Ktx, id: string, keputusan: Keputusan, catatan:
   await putuskan(k, { jenis: "PR", tabel: "pr", id, keputusan, catatan, siteId: r.rows[0].site_id, pelaku: [r.rows[0].dibuat_oleh] });
 }
 
-export async function daftarPR(k: Ktx, f: { status?: string; cari?: string } = {}) {
+export async function daftarPR(k: Ktx, f: { status?: string; cari?: string; halaman?: number } = {}) {
   await wajibIzin(k, "pr.lihat");
   const sites = await sitesBoleh(k, "pr.lihat");
   return (await k.db.query(
-    `SELECT pr.*, s.nama AS site, p.nama_tampil AS pembuat, (SELECT count(*) FROM pr_baris WHERE pr_id = pr.id) AS jumlah_baris
+    `SELECT pr.*, count(*) OVER () AS total_baris, s.nama AS site, p.nama_tampil AS pembuat, (SELECT count(*) FROM pr_baris WHERE pr_id = pr.id) AS jumlah_baris
      FROM pr JOIN site s ON s.id = pr.site_id JOIN pengguna_nama p ON p.id = pr.dibuat_oleh
      WHERE ($1::uuid[] IS NULL OR pr.site_id = ANY($1)) AND ($2::text IS NULL OR pr.status = $2)
        AND ($3::text IS NULL OR pr.nomor ILIKE '%'||$3||'%' OR pr.keperluan ILIKE '%'||$3||'%' OR s.nama ILIKE '%'||$3||'%')
-     ORDER BY pr.dibuat_pada DESC LIMIT 300`, [sites, f.status || null, f.cari?.trim() || null])).rows;
+     ORDER BY pr.dibuat_pada DESC ${batasHal(f.halaman, 300)}`, [sites, f.status || null, f.cari?.trim() || null])).rows;
 }
 
 /** Jumlah per status, dengan cakupan site yang sama seperti daftarPR (tanpa saringan status/cari). */
@@ -132,14 +133,14 @@ export async function buatPenawaran(k: Ktx, i: { vendorId: string; nomorVendor?:
   return id;
 }
 
-export async function daftarPenawaran(k: Ktx, f: { cari?: string } = {}) {
+export async function daftarPenawaran(k: Ktx, f: { cari?: string; halaman?: number } = {}) {
   await wajibIzin(k, "po.lihat");
   const harga = punya(k.u, "harga.lihat");
   const rows = (await k.db.query(
-    `SELECT pn.*, v.nama AS vendor, (SELECT sum(subtotal) FROM penawaran_baris WHERE penawaran_id = pn.id) AS jumlah_baris_nilai
+    `SELECT pn.*, count(*) OVER () AS total_baris, v.nama AS vendor, (SELECT sum(subtotal) FROM penawaran_baris WHERE penawaran_id = pn.id) AS jumlah_baris_nilai
      FROM penawaran pn JOIN vendor v ON v.id = pn.vendor_id
      WHERE ($1::text IS NULL OR pn.nomor ILIKE '%'||$1||'%' OR ($2 AND (pn.nomor_vendor ILIKE '%'||$1||'%' OR v.nama ILIKE '%'||$1||'%')))
-     ORDER BY pn.dibuat_pada DESC LIMIT 300`, [f.cari?.trim() || null, harga])).rows;
+     ORDER BY pn.dibuat_pada DESC ${batasHal(f.halaman, 300)}`, [f.cari?.trim() || null, harga])).rows;
   // Sama dengan daftarPO (B4): identitas vendor & nomor dokumen vendor hanya untuk pemegang harga.lihat (B10).
   if (!harga) for (const r of rows) { delete r.vendor; delete r.nomor_vendor; }
   return saringHarga(k, rows);
@@ -314,18 +315,18 @@ export async function posisiPO(k: Ktx, poId: string) {
   return out;
 }
 
-export async function daftarPO(k: Ktx, f: { status?: string; cari?: string } = {}) {
+export async function daftarPO(k: Ktx, f: { status?: string; cari?: string; halaman?: number } = {}) {
   await wajibIzin(k, "po.lihat");
   const sites = await sitesBoleh(k, "po.lihat");
   const rows = (await k.db.query(
-    `SELECT po.*, v.nama AS vendor, s.nama AS site, p.nama_tampil AS pembuat,
+    `SELECT po.*, count(*) OVER () AS total_baris, v.nama AS vendor, s.nama AS site, p.nama_tampil AS pembuat,
             (SELECT total_hitung FROM po_revisi r WHERE r.po_id = po.id AND r.revisi_no = coalesce(po.revisi_berlaku, 0)) AS total_hitung,
             (SELECT count(*) FROM penerimaan WHERE po_id = po.id) AS jumlah_penerimaan,
             (SELECT bool_or(status = 'DIAJUKAN') FROM po_revisi r WHERE r.po_id = po.id) AS ada_ajuan
      FROM po JOIN vendor v ON v.id = po.vendor_id JOIN site s ON s.id = po.site_tujuan_id JOIN pengguna_nama p ON p.id = po.dibuat_oleh
      WHERE ($1::uuid[] IS NULL OR po.site_tujuan_id = ANY($1)) AND ($2::text IS NULL OR po.status = $2)
        AND ($3::text IS NULL OR po.nomor ILIKE '%'||$3||'%' OR ($4 AND v.nama ILIKE '%'||$3||'%'))
-     ORDER BY po.dibuat_pada DESC LIMIT 300`, [sites, f.status || null, f.cari?.trim() || null, punya(k.u, "harga.lihat")])).rows;
+     ORDER BY po.dibuat_pada DESC ${batasHal(f.halaman, 300)}`, [sites, f.status || null, f.cari?.trim() || null, punya(k.u, "harga.lihat")])).rows;
   // Vendor mengikuti aturan halaman detail PO: hanya untuk pemegang harga.lihat (B4, regresi R1).
   if (!punya(k.u, "harga.lihat")) for (const r of rows) delete r.vendor;
   return saringHarga(k, rows);

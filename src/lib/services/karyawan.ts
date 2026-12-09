@@ -1,6 +1,7 @@
 import { Salah } from "../galat";
 import { punya } from "../izin";
 import { catat, opsTeks, wajibIzin, wajibTeks, type Ktx } from "./konteks";
+import { batasHal } from "../paginasi";
 
 export interface InputKaryawan {
   nomorKaryawan?: string | null; nama: string; jabatan?: string | null; siteId?: string | null;
@@ -32,14 +33,14 @@ export async function ubahKaryawan(k: Ktx, id: string, i: InputKaryawan): Promis
   await catat(k, "karyawan.ubah", "karyawan", id, i, lama);
 }
 
-export async function daftarKaryawan(k: Ktx, f: { cari?: string; siteId?: string; status?: string }) {
+export async function daftarKaryawan(k: Ktx, f: { cari?: string; siteId?: string; status?: string; halaman?: number }) {
   await wajibIzin(k, "karyawan.lihat");
   return (await k.db.query(
-    `SELECT kr.*, s.nama AS site, (SELECT login_id FROM pengguna_nama WHERE karyawan_id = kr.id) AS login_id
+    `SELECT kr.*, count(*) OVER () AS total_baris, s.nama AS site, (SELECT login_id FROM pengguna_nama WHERE karyawan_id = kr.id) AS login_id
      FROM karyawan kr LEFT JOIN site s ON s.id = kr.site_id
      WHERE ($1::text IS NULL OR kr.nama ILIKE '%'||$1||'%' OR kr.nomor_karyawan ILIKE '%'||$1||'%' OR kr.jabatan ILIKE '%'||$1||'%')
        AND ($2::uuid IS NULL OR kr.site_id = $2) AND ($3::text IS NULL OR kr.status_aktif = $3)
-     ORDER BY kr.nama LIMIT 500`, [f.cari?.trim() || null, f.siteId || null, f.status || null])).rows;
+     ORDER BY kr.nama ${batasHal(f.halaman, 500)}`, [f.cari?.trim() || null, f.siteId || null, f.status || null])).rows;
 }
 
 /** Angka ringkas daftar karyawan (tanpa data pribadi). */

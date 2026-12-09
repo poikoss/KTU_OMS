@@ -5,6 +5,7 @@ import { postMutasi } from "./stok";
 import {
   catat, lokasiGudang, opsTeks, petaGudangSite, semuaLokasi, wajibIzin, wajibIzinGudang, wajibNonNegatif, wajibPositif, wajibTanggal, wajibTeks, type Ktx,
 } from "./konteks";
+import { batasHal } from "../paginasi";
 
 // Status yang dipakai: DRAF → DIKIRIM → DITERIMA (atau DIBATALKAN).
 // Langkah "Diperiksa"/"Diketahui" dari workbook belum diaktifkan: TERTUNDA Q-DIST-1/2.
@@ -104,15 +105,15 @@ async function cakupanSJ(k: Ktx): Promise<[string[] | null, string[] | null]> {
   return [g === "SEMUA" ? null : g, s === "SEMUA" ? null : s];
 }
 
-export async function daftarSJ(k: Ktx, f: { status?: string; cari?: string } = {}) {
+export async function daftarSJ(k: Ktx, f: { status?: string; cari?: string; halaman?: number } = {}) {
   await wajibIzin(k, "sj.lihat");
   const [g, s] = await cakupanSJ(k);
   return (await k.db.query(
-    `SELECT sj.*, g.nama AS gudang_asal, s.nama AS site_tujuan, (SELECT count(*) FROM surat_jalan_baris WHERE surat_jalan_id = sj.id) AS jumlah_baris
+    `SELECT sj.*, count(*) OVER () AS total_baris, g.nama AS gudang_asal, s.nama AS site_tujuan, (SELECT count(*) FROM surat_jalan_baris WHERE surat_jalan_id = sj.id) AS jumlah_baris
      FROM surat_jalan sj JOIN gudang g ON g.id = sj.gudang_asal_id JOIN site s ON s.id = sj.site_tujuan_id
      WHERE ($1::uuid[] IS NULL OR sj.gudang_asal_id = ANY($1) OR sj.site_tujuan_id = ANY($2::uuid[])) AND ($3::text IS NULL OR sj.status = $3)
        AND ($4::text IS NULL OR sj.nomor ILIKE '%'||$4||'%' OR g.nama ILIKE '%'||$4||'%' OR s.nama ILIKE '%'||$4||'%')
-     ORDER BY sj.dibuat_pada DESC LIMIT 300`, [g, s, f.status || null, f.cari?.trim() || null])).rows;
+     ORDER BY sj.dibuat_pada DESC ${batasHal(f.halaman, 300)}`, [g, s, f.status || null, f.cari?.trim() || null])).rows;
 }
 
 /** Jumlah surat jalan per status dalam cakupan yang sama seperti daftarSJ. */

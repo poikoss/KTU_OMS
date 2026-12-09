@@ -1,4 +1,7 @@
 import { muat } from "@/lib/halaman";
+import { nomorHal, PER_DAFTAR, totalDari, urlHalPertama } from "@/lib/paginasi";
+import { redirect } from "next/navigation";
+import { Paginasi } from "@/components/data-induk";
 import { daftarKaryawan, ringkasKaryawan } from "@/lib/services/karyawan";
 import { pilihan } from "@/lib/services/master";
 import { punya } from "@/lib/izin";
@@ -7,9 +10,10 @@ import { Saring, SaringPilih, SaringTeks } from "@/components/saring";
 import { BilahAngka } from "@/components/ringkasan";
 
 export const metadata = { title: "Karyawan" };
-export default async function Karyawan({ searchParams }: { searchParams: Promise<{ cari?: string; site?: string; status?: string }> }) {
+export default async function Karyawan({ searchParams }: { searchParams: Promise<{ cari?: string; site?: string; status?: string; hal?: string }> }) {
   const sp = await searchParams;
-  const { u, d } = await muat("karyawan.lihat", async (k) => ({ kr: await daftarKaryawan(k, { cari: sp.cari, siteId: sp.site, status: sp.status }), p: await pilihan(k), r: await ringkasKaryawan(k) }));
+  const { u, d } = await muat("karyawan.lihat", async (k) => ({ kr: await daftarKaryawan(k, { cari: sp.cari, siteId: sp.site, status: sp.status, halaman: nomorHal(sp.hal) }), p: await pilihan(k), r: await ringkasKaryawan(k) }));
+  if (nomorHal(sp.hal) > 1 && !d.kr.length) redirect(urlHalPertama("/karyawan", sp));
   return (
     <>
       <JudulHalaman judul="Karyawan" sub="Data dasar karyawan. Data pribadi (NIK, rekening, BPJS) hanya untuk yang berwenang."
@@ -32,6 +36,7 @@ export default async function Karyawan({ searchParams }: { searchParams: Promise
           { judul: "Akun", isi: (r) => r.login_id ?? "—", sembunyiHp: true },
           { judul: "Status", isi: (r) => <Lencana status={r.status_aktif} /> },
         ]} kosong={<Kosong judul={sp.cari || sp.site || sp.status ? "Tidak ada karyawan yang cocok" : "Belum ada karyawan"} teks={sp.cari || sp.site || sp.status ? "Ubah kata cari atau saringan." : undefined} ikon="ri-team-line" />} />
+      <Paginasi total={totalDari(d.kr)} hal={nomorHal(sp.hal)} perHalaman={PER_DAFTAR} dasar="/karyawan" sp={sp} />
     </>
   );
 }

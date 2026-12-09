@@ -1,4 +1,7 @@
 import { muat } from "@/lib/halaman";
+import { nomorHal, PER_DAFTAR, totalDari, urlHalPertama } from "@/lib/paginasi";
+import { redirect } from "next/navigation";
+import { Paginasi } from "@/components/data-induk";
 import { daftarPO, ringkasPO } from "@/lib/services/pembelian";
 import { punya } from "@/lib/izin";
 import { angka, rupiah, tanggal } from "@/lib/format";
@@ -9,9 +12,10 @@ import { TabStatus } from "@/components/ringkasan";
 const STATUS_PO: [string, string][] = [["DIAJUKAN", "Menunggu persetujuan"], ["TERBIT", "Terbit"], ["DITUTUP", "Ditutup"], ["DITOLAK", "Ditolak"], ["DIBATALKAN", "Dibatalkan"]];
 
 export const metadata = { title: "Purchase Order" };
-export default async function DaftarPO({ searchParams }: { searchParams: Promise<{ status?: string; cari?: string }> }) {
+export default async function DaftarPO({ searchParams }: { searchParams: Promise<{ status?: string; cari?: string; hal?: string }> }) {
   const sp = await searchParams;
-  const { u, d: { d, jumlah } } = await muat("po.lihat", async (k) => ({ d: await daftarPO(k, sp), jumlah: await ringkasPO(k) }));
+  const { u, d: { d, jumlah } } = await muat("po.lihat", async (k) => ({ d: await daftarPO(k, { ...sp, halaman: nomorHal(sp.hal) }), jumlah: await ringkasPO(k) }));
+  if (nomorHal(sp.hal) > 1 && !d.length) redirect(urlHalPertama("/pembelian/po", sp));
   const harga = punya(u, "harga.lihat");
   return (
     <>
@@ -32,6 +36,7 @@ export default async function DaftarPO({ searchParams }: { searchParams: Promise
           { judul: "Penerimaan", kanan: true, sembunyiHp: true, isi: (r) => angka(r.jumlah_penerimaan) },
           { judul: "Status", isi: (r) => <span className="inline-flex flex-wrap gap-1"><Lencana status={r.status} />{r.ada_ajuan && r.status === "TERBIT" && <Lencana status="DIAJUKAN" label="Revisi diajukan" />}</span> },
         ]} kosong={<Kosong judul={sp.cari || sp.status ? "Tidak ada PO yang cocok" : "Belum ada PO"} teks={sp.cari || sp.status ? "Ubah kata cari atau pilih status lain." : undefined} ikon="ri-shopping-bag-3-line" />} />
+      <Paginasi total={totalDari(d)} hal={nomorHal(sp.hal)} perHalaman={PER_DAFTAR} dasar="/pembelian/po" sp={sp} />
     </>
   );
 }
