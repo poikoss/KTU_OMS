@@ -42,6 +42,18 @@ export async function daftarKaryawan(k: Ktx, f: { cari?: string; siteId?: string
      ORDER BY kr.nama LIMIT 500`, [f.cari?.trim() || null, f.siteId || null, f.status || null])).rows;
 }
 
+/** Angka ringkas daftar karyawan (tanpa data pribadi). */
+export async function ringkasKaryawan(k: Ktx) {
+  await wajibIzin(k, "karyawan.lihat");
+  const r = (await k.db.query(
+    `SELECT count(*) FILTER (WHERE status_aktif = 'AKTIF')::int AS aktif,
+            count(*) FILTER (WHERE status_aktif = 'NONAKTIF')::int AS nonaktif,
+            count(*) FILTER (WHERE status_aktif = 'AKTIF' AND site_id IS NULL)::int AS tanpa_site,
+            count(*) FILTER (WHERE status_aktif = 'AKTIF' AND EXISTS (SELECT 1 FROM pengguna_nama p WHERE p.karyawan_id = kr.id AND p.aktif))::int AS berakun
+     FROM karyawan kr`)).rows[0];
+  return { aktif: r.aktif as number, nonaktif: r.nonaktif as number, tanpaSite: r.tanpa_site as number, berakun: r.berakun as number };
+}
+
 export async function detailKaryawan(k: Ktx, id: string) {
   await wajibIzin(k, "karyawan.lihat");
   const r = await k.db.query(

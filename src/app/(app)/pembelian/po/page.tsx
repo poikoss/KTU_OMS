@@ -1,22 +1,26 @@
 import { muat } from "@/lib/halaman";
-import { daftarPO } from "@/lib/services/pembelian";
+import { daftarPO, ringkasPO } from "@/lib/services/pembelian";
 import { punya } from "@/lib/izin";
 import { angka, rupiah, tanggal } from "@/lib/format";
 import { Daftar, JudulHalaman, Kosong, Lencana, TombolLink } from "@/components/ui";
-import { Saring, SaringPilih, SaringTeks } from "@/components/saring";
+import { Saring, SaringTeks } from "@/components/saring";
+import { TabStatus } from "@/components/ringkasan";
+
+const STATUS_PO: [string, string][] = [["DIAJUKAN", "Menunggu persetujuan"], ["TERBIT", "Terbit"], ["DITUTUP", "Ditutup"], ["DITOLAK", "Ditolak"], ["DIBATALKAN", "Dibatalkan"]];
 
 export const metadata = { title: "Purchase Order" };
 export default async function DaftarPO({ searchParams }: { searchParams: Promise<{ status?: string; cari?: string }> }) {
   const sp = await searchParams;
-  const { u, d } = await muat("po.lihat", (k) => daftarPO(k, sp));
+  const { u, d: { d, jumlah } } = await muat("po.lihat", async (k) => ({ d: await daftarPO(k, sp), jumlah: await ringkasPO(k) }));
   const harga = punya(u, "harga.lihat");
   return (
     <>
       <JudulHalaman judul="Purchase Order" sub="Harga di PO adalah harga pesanan, bukan harga beli akhir. Harga akhir mengikuti faktur dan nota."
         aksi={punya(u, "po.buat") && <TombolLink href="/pembelian/po/baru" ikon="ri-add-line">Buat PO</TombolLink>} />
+      <TabStatus dasar="/pembelian/po" aktif={sp.status} opsi={STATUS_PO} jumlah={jumlah} lain={{ cari: sp.cari }} />
       <Saring>
+        {sp.status && <input type="hidden" name="status" value={sp.status} />}
         <SaringTeks name="cari" label="Cari" nilai={sp.cari} placeholder={harga ? "Nomor PO atau vendor" : "Nomor PO"} />
-        <SaringPilih name="status" label="Status" nilai={sp.status} opsi={[["DIAJUKAN", "Menunggu persetujuan"], ["TERBIT", "Terbit"], ["DITUTUP", "Ditutup"], ["DITOLAK", "Ditolak"], ["DIBATALKAN", "Dibatalkan"]].map(([nilai, label]) => ({ nilai, label }))} />
       </Saring>
       <Daftar baris={d} kunci={(r) => r.id} href={(r) => `/pembelian/po/${r.id}`}
         kolom={[
@@ -27,7 +31,7 @@ export default async function DaftarPO({ searchParams }: { searchParams: Promise
           ...(harga ? [{ judul: "Total PO", kanan: true, isi: (r: Record<string, string>) => rupiah(r.total_hitung) }] : []),
           { judul: "Penerimaan", kanan: true, sembunyiHp: true, isi: (r) => angka(r.jumlah_penerimaan) },
           { judul: "Status", isi: (r) => <span className="inline-flex flex-wrap gap-1"><Lencana status={r.status} />{r.ada_ajuan && r.status === "TERBIT" && <Lencana status="DIAJUKAN" label="Revisi diajukan" />}</span> },
-        ]} kosong={<Kosong judul="Belum ada PO" ikon="ri-shopping-bag-3-line" />} />
+        ]} kosong={<Kosong judul={sp.cari || sp.status ? "Tidak ada PO yang cocok" : "Belum ada PO"} teks={sp.cari || sp.status ? "Ubah kata cari atau pilih status lain." : undefined} ikon="ri-shopping-bag-3-line" />} />
     </>
   );
 }

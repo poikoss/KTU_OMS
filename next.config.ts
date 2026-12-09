@@ -14,6 +14,8 @@ const headerKeamanan = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Lencana "N" pengembangan menutupi menu sidebar di pojok kiri bawah.
+  devIndicators: false,
   serverExternalPackages: ["@node-rs/argon2", "pg"],
   // Unggahan impor maks 5 MB (diperiksa lagi di server); sisa ruang untuk overhead multipart.
   experimental: { serverActions: { bodySizeLimit: "6mb" } },

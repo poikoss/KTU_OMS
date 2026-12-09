@@ -39,6 +39,10 @@ export function saringHarga<T>(k: Ktx, data: T): T {
   return sapu(data) as T;
 }
 
+export function hitungPerStatus(rows: { status: string; n: number }[]): Record<string, number> {
+  return Object.fromEntries(rows.map((r) => [r.status, Number(r.n)]));
+}
+
 async function sitesBoleh(k: Ktx, izin: string): Promise<string[] | null> {
   const sites = (await k.db.query("SELECT id FROM site")).rows.map((r) => r.id);
   const c = cakupanSite(k.u, izin, await semuaLokasi(k.db), sites);
@@ -71,13 +75,23 @@ export async function putusPR(k: Ktx, id: string, keputusan: Keputusan, catatan:
   await putuskan(k, { jenis: "PR", tabel: "pr", id, keputusan, catatan, siteId: r.rows[0].site_id, pelaku: [r.rows[0].dibuat_oleh] });
 }
 
-export async function daftarPR(k: Ktx) {
+export async function daftarPR(k: Ktx, f: { status?: string; cari?: string } = {}) {
   await wajibIzin(k, "pr.lihat");
   const sites = await sitesBoleh(k, "pr.lihat");
   return (await k.db.query(
     `SELECT pr.*, s.nama AS site, p.nama_tampil AS pembuat, (SELECT count(*) FROM pr_baris WHERE pr_id = pr.id) AS jumlah_baris
      FROM pr JOIN site s ON s.id = pr.site_id JOIN pengguna_nama p ON p.id = pr.dibuat_oleh
-     WHERE ($1::uuid[] IS NULL OR pr.site_id = ANY($1)) ORDER BY pr.dibuat_pada DESC LIMIT 300`, [sites])).rows;
+     WHERE ($1::uuid[] IS NULL OR pr.site_id = ANY($1)) AND ($2::text IS NULL OR pr.status = $2)
+       AND ($3::text IS NULL OR pr.nomor ILIKE '%'||$3||'%' OR pr.keperluan ILIKE '%'||$3||'%' OR s.nama ILIKE '%'||$3||'%')
+     ORDER BY pr.dibuat_pada DESC LIMIT 300`, [sites, f.status || null, f.cari?.trim() || null])).rows;
+}
+
+/** Jumlah per status, dengan cakupan site yang sama seperti daftarPR (tanpa saringan status/cari). */
+export async function ringkasPR(k: Ktx): Promise<Record<string, number>> {
+  await wajibIzin(k, "pr.lihat");
+  const sites = await sitesBoleh(k, "pr.lihat");
+  return hitungPerStatus((await k.db.query(
+    "SELECT status, count(*)::int AS n FROM pr WHERE ($1::uuid[] IS NULL OR site_id = ANY($1)) GROUP BY status", [sites])).rows);
 }
 
 export async function detailPR(k: Ktx, id: string) {
@@ -118,11 +132,16 @@ export async function buatPenawaran(k: Ktx, i: { vendorId: string; nomorVendor?:
   return id;
 }
 
-export async function daftarPenawaran(k: Ktx) {
+export async function daftarPenawaran(k: Ktx, f: { cari?: string } = {}) {
   await wajibIzin(k, "po.lihat");
+  const harga = punya(k.u, "harga.lihat");
   const rows = (await k.db.query(
     `SELECT pn.*, v.nama AS vendor, (SELECT sum(subtotal) FROM penawaran_baris WHERE penawaran_id = pn.id) AS jumlah_baris_nilai
-     FROM penawaran pn JOIN vendor v ON v.id = pn.vendor_id ORDER BY pn.dibuat_pada DESC LIMIT 300`)).rows;
+     FROM penawaran pn JOIN vendor v ON v.id = pn.vendor_id
+     WHERE ($1::text IS NULL OR pn.nomor ILIKE '%'||$1||'%' OR ($2 AND (pn.nomor_vendor ILIKE '%'||$1||'%' OR v.nama ILIKE '%'||$1||'%')))
+     ORDER BY pn.dibuat_pada DESC LIMIT 300`, [f.cari?.trim() || null, harga])).rows;
+  // Sama dengan daftarPO (B4): identitas vendor & nomor dokumen vendor hanya untuk pemegang harga.lihat (B10).
+  if (!harga) for (const r of rows) { delete r.vendor; delete r.nomor_vendor; }
   return saringHarga(k, rows);
 }
 
@@ -310,6 +329,14 @@ export async function daftarPO(k: Ktx, f: { status?: string; cari?: string } = {
   // Vendor mengikuti aturan halaman detail PO: hanya untuk pemegang harga.lihat (B4, regresi R1).
   if (!punya(k.u, "harga.lihat")) for (const r of rows) delete r.vendor;
   return saringHarga(k, rows);
+}
+
+/** Jumlah PO per status dalam cakupan site yang sama seperti daftarPO. */
+export async function ringkasPO(k: Ktx): Promise<Record<string, number>> {
+  await wajibIzin(k, "po.lihat");
+  const sites = await sitesBoleh(k, "po.lihat");
+  return hitungPerStatus((await k.db.query(
+    "SELECT status, count(*)::int AS n FROM po WHERE ($1::uuid[] IS NULL OR site_tujuan_id = ANY($1)) GROUP BY status", [sites])).rows);
 }
 
 export async function detailPO(k: Ktx, id: string) {

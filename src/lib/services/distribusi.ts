@@ -96,17 +96,33 @@ export async function batalSJ(k: Ktx, id: string, alasan: string): Promise<void>
   await catat(k, "sj.batal", "surat_jalan", id, { status: "DIBATALKAN" }, { status: "DRAF" }, a);
 }
 
-export async function daftarSJ(k: Ktx, f: { status?: string } = {}) {
-  await wajibIzin(k, "sj.lihat");
+async function cakupanSJ(k: Ktx): Promise<[string[] | null, string[] | null]> {
   const lok = await semuaLokasi(k.db);
   const sites = (await k.db.query("SELECT id FROM site")).rows.map((r) => r.id);
   const g = cakupanGudang(k.u, "sj.lihat", lok);
   const s = cakupanSite(k.u, "sj.lihat", lok, sites);
+  return [g === "SEMUA" ? null : g, s === "SEMUA" ? null : s];
+}
+
+export async function daftarSJ(k: Ktx, f: { status?: string; cari?: string } = {}) {
+  await wajibIzin(k, "sj.lihat");
+  const [g, s] = await cakupanSJ(k);
   return (await k.db.query(
     `SELECT sj.*, g.nama AS gudang_asal, s.nama AS site_tujuan, (SELECT count(*) FROM surat_jalan_baris WHERE surat_jalan_id = sj.id) AS jumlah_baris
      FROM surat_jalan sj JOIN gudang g ON g.id = sj.gudang_asal_id JOIN site s ON s.id = sj.site_tujuan_id
      WHERE ($1::uuid[] IS NULL OR sj.gudang_asal_id = ANY($1) OR sj.site_tujuan_id = ANY($2::uuid[])) AND ($3::text IS NULL OR sj.status = $3)
-     ORDER BY sj.dibuat_pada DESC LIMIT 300`, [g === "SEMUA" ? null : g, s === "SEMUA" ? null : s, f.status || null])).rows;
+       AND ($4::text IS NULL OR sj.nomor ILIKE '%'||$4||'%' OR g.nama ILIKE '%'||$4||'%' OR s.nama ILIKE '%'||$4||'%')
+     ORDER BY sj.dibuat_pada DESC LIMIT 300`, [g, s, f.status || null, f.cari?.trim() || null])).rows;
+}
+
+/** Jumlah surat jalan per status dalam cakupan yang sama seperti daftarSJ. */
+export async function ringkasSJ(k: Ktx): Promise<Record<string, number>> {
+  await wajibIzin(k, "sj.lihat");
+  const [g, s] = await cakupanSJ(k);
+  const r = await k.db.query(
+    `SELECT status, count(*)::int AS n FROM surat_jalan sj
+     WHERE ($1::uuid[] IS NULL OR sj.gudang_asal_id = ANY($1) OR sj.site_tujuan_id = ANY($2::uuid[])) GROUP BY status`, [g, s]);
+  return Object.fromEntries(r.rows.map((x) => [x.status, Number(x.n)]));
 }
 
 export async function detailSJ(k: Ktx, id: string) {

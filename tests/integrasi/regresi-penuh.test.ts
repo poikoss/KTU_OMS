@@ -3,7 +3,7 @@
 // - Q-PO-5 mode "Ya" (hanya di database uji; di development tetap "Tidak"): penerimaan → stok → retur.
 import { beforeAll, describe, expect, it } from "vitest";
 import { detailBarang, simpanBarang } from "../../src/lib/services/master";
-import { buatPR, daftarPO } from "../../src/lib/services/pembelian";
+import { buatPR, buatPenawaran, daftarPO, daftarPenawaran } from "../../src/lib/services/pembelian";
 import { hapusPenugasan, tambahPenugasan } from "../../src/lib/services/akun";
 import { buatPO, putusRevisiPO, catatPenerimaan, ajukanRetur, putusRetur } from "../../src/lib/services/pembelian";
 import { catatMutasiManual } from "../../src/lib/services/stok";
@@ -138,6 +138,21 @@ describe("R1: RLS tabel pembelian & karyawan (lapis kedua, kueri SQL langsung)",
     expect(await jalan(gudang, (k) => daftarPO(k, { cari: nama }))).toHaveLength(0);
     const b = await jalan(beli, (k) => daftarPO(k, { cari: nama }));
     expect(b.some((r) => r.id === poUtara && r.vendor === nama)).toBe(true);
+  });
+
+  it("B10: daftar penawaran tidak memuat/mencari vendor & nomor vendor bagi pengguna tanpa harga.lihat", async () => {
+    const nama = (await satu("SELECT nama FROM vendor WHERE id = $1", [vendor])).nama as string;
+    const noVendor = `QV-B10-${Date.now() % 1e6}`;
+    const id = await jalan(beli, (k) => buatPenawaran(k, { vendorId: vendor, nomorVendor: noVendor, tanggal: hari,
+      baris: [{ barangId: barang, deskripsi: "uji B10", satuan: "PCS", qty: 1, harga: 500, diskonBentuk: null, diskonNilai: 0 }] }));
+    const g = await jalan(gudang, (k) => daftarPenawaran(k));
+    expect(g.some((r) => r.id === id)).toBe(true); // RLS mengizinkan baris; yang diuji adalah penyaringan kolom
+    expect(g.every((r) => !("vendor" in r) && !("nomor_vendor" in r))).toBe(true);
+    expect(await jalan(gudang, (k) => daftarPenawaran(k, { cari: noVendor }))).toHaveLength(0);
+    expect((await jalan(gudang, (k) => daftarPenawaran(k, { cari: nama }))).every((r) => !("vendor" in r))).toBe(true);
+    const b = await jalan(beli, (k) => daftarPenawaran(k, { cari: noVendor }));
+    expect(b.map((r) => r.id)).toEqual([id]);
+    expect(b[0].vendor).toBe(nama);
   });
 
   it("Timekeeper & HR: melihat karyawan (pilih driver / data HR), tidak melihat pembelian", async () => {
