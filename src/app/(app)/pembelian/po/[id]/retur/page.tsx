@@ -4,7 +4,7 @@ import { detailPO } from "@/lib/services/pembelian";
 import { angka, hariIni } from "@/lib/format";
 import { aksiAjukanRetur } from "@/app/aksi/pembelian";
 import { AreaTeks, FormAksi, Isian, TombolKirim, kelasIsian } from "@/components/form";
-import { JudulHalaman, Kartu } from "@/components/ui";
+import { BilahAksi, JudulHalaman, Kartu, TombolLink } from "@/components/ui";
 
 export const metadata = { title: "Ajukan Retur" };
 type R = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -31,7 +31,7 @@ export default async function Retur({ params, searchParams }: { params: Promise<
               <input name={`qty.${x.id}`} type="number" step="any" min="0" max={Number(x.qty_baik)} inputMode="decimal" placeholder="0" aria-label="Jumlah retur" className={`${kelasIsian} angka`} /></li>;
           })}</ul>
         </Kartu>
-        <TombolKirim besar>Ajukan retur</TombolKirim>
+        <BilahAksi><TombolLink href={`/pembelian/po/${id}`} gaya="garis" className="min-h-12">Batal</TombolLink><TombolKirim besar>Ajukan retur</TombolKirim></BilahAksi>
       </FormAksi>
     </>
   );

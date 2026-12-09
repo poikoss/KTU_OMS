@@ -4,7 +4,7 @@ import { hariIni } from "@/lib/format";
 import { aksiMutasi } from "@/app/aksi/stok";
 import { FormAksi, Isian, Pilihan, TombolKirim, AreaTeks } from "@/components/form";
 import { BarisEditor } from "@/components/baris-editor";
-import { JudulHalaman, Kartu, Kosong } from "@/components/ui";
+import { BilahAksi, JudulHalaman, Kartu, Kosong, TombolLink } from "@/components/ui";
 
 export async function FormMutasi({ jenis }: { jenis: "MASUK" | "KELUAR" }) {
   const izin = jenis === "MASUK" ? "stok.masuk.buat" : "stok.keluar.buat";
@@ -29,8 +29,7 @@ export async function FormMutasi({ jenis }: { jenis: "MASUK" | "KELUAR" }) {
           <Kartu judul="Barang">
             <BarisEditor barang={d.barang} mode="qty" />
           </Kartu>
-          <div className="sticky bottom-20 z-10 lg:bottom-4"><TombolKirim besar gaya="merah" className="w-full shadow-xl sm:w-auto">
-            <i className="ri-save-3-line" aria-hidden /> Simpan {masuk ? "barang masuk" : "barang keluar"}</TombolKirim></div>
+          <BilahAksi><TombolLink href="/stok" gaya="garis" className="min-h-12">Batal</TombolLink><TombolKirim besar><i className="ri-save-3-line" aria-hidden /> Simpan {masuk ? "barang masuk" : "barang keluar"}</TombolKirim></BilahAksi>
         </FormAksi>
       )}
     </>

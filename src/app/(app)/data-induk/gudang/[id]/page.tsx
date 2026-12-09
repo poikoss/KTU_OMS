@@ -21,7 +21,7 @@ export default async function DetailGudang({ params, searchParams }: { params: P
   const site = d.p.site.some((s) => s.id === g.site_id) ? d.p.site : [...d.p.site, { id: g.site_id, nama: `${g.site} (nonaktif)` }];
   return (
     <>
-      <JudulHalaman judul={g.nama} sub={`${g.kode} · ${g.site}`} kembali={{ href: "/data-induk/gudang", label: "Gudang" }} aksi={<Lencana status={g.aktif ? "AKTIF" : "NONAKTIF"} />} />
+      <JudulHalaman judul={g.nama} sub={`${g.kode} · ${g.site}`} kembali={{ href: "/data-induk/gudang", label: "Gudang" }} status={<Lencana status={g.aktif ? "AKTIF" : "NONAKTIF"} />} />
       <PesanSimpan pesan={sp.pesan} />
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="min-w-0 lg:col-span-2">

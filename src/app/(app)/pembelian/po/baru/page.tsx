@@ -7,7 +7,7 @@ import { hariIni } from "@/lib/format";
 import { aksiBuatPO } from "@/app/aksi/pembelian";
 import { FormAksi, Isian, Pilihan, TombolKirim } from "@/components/form";
 import { BarisEditor } from "@/components/baris-editor";
-import { Info, JudulHalaman, Kartu, Tertunda } from "@/components/ui";
+import { BilahAksi, Info, JudulHalaman, Kartu, Tertunda, TombolLink } from "@/components/ui";
 
 export const metadata = { title: "Buat PO" };
 export default async function Baru({ searchParams }: { searchParams: Promise<{ pr?: string }> }) {
@@ -49,7 +49,7 @@ export default async function Baru({ searchParams }: { searchParams: Promise<{ p
             </div>
           </div>
         </Kartu>
-        <TombolKirim besar gaya="merah">Ajukan PO untuk persetujuan</TombolKirim>
+        <BilahAksi><TombolLink href="/pembelian/po" gaya="garis" className="min-h-12">Batal</TombolLink><TombolKirim besar>Ajukan PO untuk persetujuan</TombolKirim></BilahAksi>
       </FormAksi>
     </>
   );

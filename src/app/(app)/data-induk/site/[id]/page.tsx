@@ -19,7 +19,7 @@ export default async function DetailSite({ params, searchParams }: { params: Pro
   const p = s.pemakaian;
   return (
     <>
-      <JudulHalaman judul={s.nama} sub={s.kode} kembali={{ href: "/data-induk/site", label: "Site" }} aksi={<Lencana status={s.aktif ? "AKTIF" : "NONAKTIF"} />} />
+      <JudulHalaman judul={s.nama} sub={s.kode} kembali={{ href: "/data-induk/site", label: "Site" }} status={<Lencana status={s.aktif ? "AKTIF" : "NONAKTIF"} />} />
       <PesanSimpan pesan={sp.pesan} />
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="min-w-0 space-y-5 lg:col-span-2">

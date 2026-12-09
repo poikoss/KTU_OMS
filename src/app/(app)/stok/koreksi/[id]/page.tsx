@@ -3,7 +3,8 @@ import { muat } from "@/lib/halaman";
 import { detailKoreksi } from "@/lib/services/stok";
 import { bolehMemutus } from "@/lib/izin";
 import { angka, tanggal, waktu } from "@/lib/format";
-import { Daftar, JudulHalaman, Kartu, Lencana, Rincian } from "@/components/ui";
+import { Daftar, JudulHalaman, Kartu, Lencana, Linimasa, Rincian, TataDetail } from "@/components/ui";
+import { langkahPutusan } from "@/lib/linimasa";
 import { KotakPutusan } from "@/components/putusan";
 import { aksiPutusKoreksi } from "@/app/aksi/stok";
 
@@ -15,21 +16,23 @@ export default async function Detail({ params }: { params: Promise<{ id: string 
   const cek = bolehMemutus(u, "KOREKSI_STOK", d.site_id, [d.dibuat_oleh]);
   return (
     <>
-      <JudulHalaman judul={d.nomor} sub={d.tipe === "PEMBALIKAN" ? "Pembalikan salah catat" : "Penyesuaian stok"} kembali={{ href: "/stok/koreksi", label: "Koreksi Stok" }} aksi={<Lencana status={d.status} />} />
-      <div className="space-y-5">
-        <Kartu><Rincian data={[
-          ["Gudang", d.gudang], ["Tanggal", tanggal(d.tanggal)], ["Alasan", d.alasan],
-          ["Diajukan oleh", `${d.pembuat} · ${waktu(d.dibuat_pada)}`],
-          ...(d.mutasi_asal_nomor ? [["Membalik catatan", d.mutasi_asal_nomor] as [string, string]] : []),
-          ...(d.pemutus ? [["Diputus oleh", `${d.pemutus} · ${waktu(d.diputus_pada)}`] as [string, string], ["Catatan keputusan", d.catatan_putusan]] as [string, string][] : []),
-        ]} /></Kartu>
-        <Daftar<Record<string, string>> baris={d.baris} kunci={(r) => r.id} kolom={[
-          { judul: "Barang", isi: (r) => <>{r.nama}<span className="block text-xs text-gray-500">{r.kode}</span></> },
-          { judul: "Selisih", kanan: true, isi: (r) => `${Number(r.qty) > 0 ? "+" : ""}${angka(r.qty)} ${r.satuan}` },
-          { judul: "Keterangan", isi: (r) => r.keterangan ?? "—" },
-        ]} />
-        {d.status === "DIAJUKAN" && <Kartu judul="Keputusan"><KotakPutusan aksi={aksiPutusKoreksi} id={d.id} boleh={cek.ok} alasan={cek.alasan} catatanSetuju="Bila disetujui, stok langsung diperbarui sesuai selisih di atas." /></Kartu>}
-      </div>
+      <JudulHalaman judul={d.nomor} sub={d.tipe === "PEMBALIKAN" ? "Pembalikan salah catat" : "Penyesuaian stok"} kembali={{ href: "/stok/koreksi", label: "Koreksi Stok" }} status={<Lencana status={d.status} />} />
+      <TataDetail
+        utama={<>
+          <Kartu judul="Rincian koreksi"><Rincian data={[
+            ["Gudang", d.gudang], ["Tanggal", tanggal(d.tanggal)], ["Jenis", d.tipe === "PEMBALIKAN" ? "Pembalikan" : "Penyesuaian"], ["Alasan", d.alasan],
+            ...(d.mutasi_asal_nomor ? [["Membalik catatan", d.mutasi_asal_nomor] as [string, string]] : []),
+          ]} /></Kartu>
+          <Daftar<Record<string, string>> judul={`Barang & selisih (${d.baris.length})`} baris={d.baris} kunci={(r) => r.id} kolom={[
+            { judul: "Barang", isi: (r) => <>{r.nama}<span className="block text-xs text-gray-500">{r.kode}</span></> },
+            { judul: "Selisih", kanan: true, isi: (r) => <span className={Number(r.qty) > 0 ? "text-emerald-700" : "text-orange-700"}>{Number(r.qty) > 0 ? "+" : ""}{angka(r.qty)} {r.satuan}</span> },
+            { judul: "Keterangan", isi: (r) => r.keterangan ?? "—" },
+          ]} />
+        </>}
+        samping={<>
+          {d.status === "DIAJUKAN" && <Kartu judul="Keputusan"><KotakPutusan aksi={aksiPutusKoreksi} id={d.id} boleh={cek.ok} alasan={cek.alasan} catatanSetuju="Bila disetujui, stok langsung diperbarui sesuai selisih di samping." /></Kartu>}
+          <Kartu judul="Riwayat"><Linimasa format={waktu} langkah={langkahPutusan(d)} /></Kartu>
+        </>} />
     </>
   );
 }

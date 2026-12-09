@@ -27,6 +27,10 @@ const TOMBOL_AUTH = (besar: boolean) => cx("inline-flex min-h-11 items-center ju
 
 /** Kelas isian untuk komponen lain (BarisEditor). */
 export const kelasIsian = INPUT;
+/** Select bergaya sama dengan <Pilihan>: panah sendiri, bukan panah bawaan browser. */
+const PANAH_PILIH = "appearance-none bg-[length:16px] bg-[right_0.75rem_center] bg-no-repeat pr-9";
+export const GAYA_PANAH = { backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236b7280'%3E%3Cpath d='M12 15l-5-5h10z'/%3E%3C/svg%3E\")" };
+export const kelasPilihan = cx(INPUT, PANAH_PILIH);
 
 /** Token UUID v4 dari getRandomValues (crypto.randomUUID tidak tersedia di http LAN). */
 function tokenBaru(): string {
@@ -170,8 +174,7 @@ export function Pilihan({ label, name, wajib, petunjuk, opsi, kosong = "— Pili
   const fid = useIdIsian(name, p.id);
   return (
     <Label label={label} wajib={wajib} petunjuk={petunjuk} htmlFor={fid}>
-      <select id={fid} name={name} required={wajib} className={cx(k, "appearance-none bg-[length:16px] bg-[right_0.75rem_center] bg-no-repeat pr-9")}
-        style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236b7280'%3E%3Cpath d='M12 15l-5-5h10z'/%3E%3C/svg%3E\")" }} {...p}>
+      <select id={fid} name={name} required={wajib} className={cx(k, PANAH_PILIH)} style={GAYA_PANAH} {...p}>
         {kosong !== null && <option value="">{kosong}</option>}
         {opsi.map((o) => <option key={o.nilai} value={o.nilai}>{o.label}</option>)}
       </select>

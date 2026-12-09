@@ -1,5 +1,5 @@
 import "server-only";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { after } from "next/server";
 import { tx } from "./db";
 import { metaPermintaan, wajibMasuk, type AuthUser } from "./auth";
@@ -14,8 +14,15 @@ export async function muat<T>(izin: string | undefined, fn: (k: Ktx) => Promise<
     return { u, d: await jalankan(u, await metaPermintaan(), fn) };
   } catch (e) {
     if (e instanceof AksesDitolak) redirect("/tidak-diizinkan");
+    // ID di URL yang bukan UUID (mis. /karyawan/abc): PostgreSQL menolaknya (22P02). Itu "tidak ditemukan", bukan galat server.
+    if (bukanUuid(e)) notFound();
     throw e;
   }
+}
+
+function bukanUuid(e: unknown): boolean {
+  const x = e as { code?: string; message?: string } | null;
+  return x?.code === "22P02" && /uuid/i.test(x.message ?? "");
 }
 
 export const NAMA_KUNCI_FORM = "_kunci";

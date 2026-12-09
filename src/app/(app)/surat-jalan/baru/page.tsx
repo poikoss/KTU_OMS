@@ -4,7 +4,7 @@ import { hariIni } from "@/lib/format";
 import { aksiBuatSJ } from "@/app/aksi/lain";
 import { AreaTeks, FormAksi, Isian, Pilihan, TombolKirim } from "@/components/form";
 import { BarisEditor } from "@/components/baris-editor";
-import { JudulHalaman, Kartu, Kosong } from "@/components/ui";
+import { BilahAksi, JudulHalaman, Kartu, Kosong, TombolLink } from "@/components/ui";
 
 export const metadata = { title: "Buat Surat Jalan" };
 export default async function Baru() {
@@ -28,7 +28,7 @@ export default async function Baru() {
             <div className="mt-4"><AreaTeks label="Catatan" name="catatan" rows={2} /></div>
           </Kartu>
           <Kartu judul="Barang dikirim"><BarisEditor barang={d.barang} mode="permintaan" /></Kartu>
-          <TombolKirim besar>Simpan draf</TombolKirim>
+          <BilahAksi><TombolLink href="/surat-jalan" gaya="garis" className="min-h-12">Batal</TombolLink><TombolKirim besar>Simpan draf</TombolKirim></BilahAksi>
         </FormAksi>
       )}
     </>

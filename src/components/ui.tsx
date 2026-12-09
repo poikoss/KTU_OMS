@@ -29,21 +29,54 @@ export function Kartu({ children, className = "", judul, aksi, id }: { children:
   );
 }
 
-export function JudulHalaman({ judul, sub, aksi, kembali }: { judul: ReactNode; sub?: ReactNode; aksi?: ReactNode; kembali?: { href: string; label: string } }) {
+/**
+ * Kepala halaman. Satu pola untuk daftar, detail, dan formulir:
+ * tautan kembali → judul (+ status di sampingnya) → keterangan; aksi rata kanan (turun ke bawah di HP).
+ */
+export function JudulHalaman({ judul, sub, aksi, kembali, status }: { judul: ReactNode; sub?: ReactNode; aksi?: ReactNode; kembali?: { href: string; label: string }; status?: ReactNode }) {
   return (
-    <div className="mb-8 animate-masuk">
+    <div className="mb-6 animate-masuk sm:mb-8">
       {kembali && (
-        <Link href={kembali.href} className="mb-3 inline-flex items-center gap-1 text-sm text-gray-600 transition-colors hover:text-primary">
+        <Link href={kembali.href} className="tanpa-cetak mb-3 inline-flex min-h-8 items-center gap-1 text-sm text-gray-600 transition-colors hover:text-primary">
           <i className="ri-arrow-left-line" aria-hidden /> {kembali.label}
         </Link>
       )}
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div className="min-w-0">
-          <h1 className="text-3xl font-bold text-primary">{judul}</h1>
-          {sub && <p className="mt-2 text-gray-600">{sub}</p>}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <h1 className="break-words text-2xl font-bold text-primary sm:text-3xl">{judul}</h1>
+            {status}
+          </div>
+          {sub && <div className="mt-2 text-gray-600">{sub}</div>}
         </div>
-        {aksi && <div className="flex flex-wrap gap-3">{aksi}</div>}
+        {aksi && <div className="tanpa-cetak flex flex-wrap items-center gap-3">{aksi}</div>}
       </div>
+    </div>
+  );
+}
+
+/**
+ * Bilah aksi formulir: menempel di bawah layar selama formulir digulir, berlatar sendiri
+ * sehingga tidak menutupi isian. Tombol utama di kanan (Noisecore), batal/kembali di kiri.
+ */
+export function BilahAksi({ children, catatan }: { children: ReactNode; catatan?: ReactNode }) {
+  return (
+    <div className="sticky bottom-0 z-20 -mx-4 border-t border-gray-200 bg-white/95 px-4 py-3 backdrop-blur pb-aman sm:-mx-6 sm:px-6 lg:mx-0 lg:rounded-2xl lg:border lg:shadow-md">
+      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-xs text-gray-500">{catatan}</p>
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+/** Tata letak detail: isi utama di kiri, panel ringkas (status, keputusan, tindakan) di kanan pada layar lebar. */
+export function TataDetail({ utama, samping }: { utama: ReactNode; samping?: ReactNode }) {
+  if (!samping) return <div className="space-y-5">{utama}</div>;
+  return (
+    <div className="grid items-start gap-5 xl:grid-cols-3">
+      <div className="min-w-0 space-y-5 xl:col-span-2">{utama}</div>
+      <aside className="min-w-0 space-y-5 xl:sticky xl:top-24">{samping}</aside>
     </div>
   );
 }
@@ -164,14 +197,22 @@ export interface Kolom<T> { judul: string; isi: (r: T) => ReactNode; kanan?: boo
  * Daftar responsif: tabel di layar lebar, kartu bertumpuk di HP.
  * Tidak ada gulir horizontal yang tidak disengaja.
  */
-export function Daftar<T>({ baris, kolom, kunci, href, kartu, kosong }: {
+export function Daftar<T>({ baris, kolom, kunci, href, kartu, kosong, judul, aksi, kaki }: {
   baris: T[]; kolom: Kolom<T>[]; kunci: (r: T) => string; href?: (r: T) => string;
   kartu?: (r: T) => ReactNode; kosong?: ReactNode;
+  /** Judul kartu tabel (mis. "Barang (3)") — membuat tabel tampil seperti Kartu lain di halaman detail. */
+  judul?: ReactNode; aksi?: ReactNode; kaki?: ReactNode;
 }) {
-  if (!baris.length) return <>{kosong ?? <Kosong judul="Belum ada data" />}</>;
+  if (!baris.length && !judul) return <>{kosong ?? <Kosong judul="Belum ada data" />}</>;
+  if (!baris.length) return <Kartu judul={judul} aksi={aksi}><p className="text-sm text-gray-500">{kosong ?? "Belum ada data."}</p></Kartu>;
   return (
-    <>
-      <div className="hidden overflow-x-auto rounded-2xl bg-white shadow-md md:block">
+    <section className={judul ? "overflow-hidden md:rounded-2xl md:bg-white md:shadow-md" : undefined}>
+      {judul && (
+        <header className="mb-3 flex flex-wrap items-center justify-between gap-2 md:mb-0 md:border-b md:border-gray-100 md:px-6 md:py-4">
+          <h2 className="text-lg font-semibold text-primary">{judul}</h2>{aksi}
+        </header>
+      )}
+      <div className={cx("hidden overflow-x-auto md:block", !judul && "rounded-2xl bg-white shadow-md")}>
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-gray-100 bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
@@ -212,6 +253,26 @@ export function Daftar<T>({ baris, kolom, kunci, href, kartu, kosong }: {
           );
         })}
       </ul>
-    </>
+      {kaki && <div className="mt-3 md:mt-0 md:border-t md:border-gray-100 md:px-6 md:py-4">{kaki}</div>}
+    </section>
+  );
+}
+
+export interface Langkah { label: string; oleh?: string | null; waktu?: string | Date | null; catatan?: string | null; nada?: "baik" | "bahaya" | "tunggu" | "netral" }
+
+/** Riwayat singkat dokumen (diajukan → diputus → …), hanya dari kolom yang ada di dokumen itu. */
+export function Linimasa({ langkah, format }: { langkah: Langkah[]; format: (w: string | Date) => string }) {
+  const warna = { baik: "bg-emerald-500", bahaya: "bg-ktu-red", tunggu: "bg-amber-400", netral: "bg-gray-300" };
+  return (
+    <ol className="relative space-y-4 border-l border-gray-200 pl-5">
+      {langkah.map((l, i) => (
+        <li key={i} className="relative">
+          <span className={cx("absolute -left-[1.6rem] top-1 h-3 w-3 rounded-full ring-4 ring-white", warna[l.nada ?? "netral"])} aria-hidden />
+          <p className="text-sm font-medium text-primary">{l.label}</p>
+          {(l.oleh || l.waktu) && <p className="text-xs text-gray-500">{[l.oleh, l.waktu ? format(l.waktu) : null].filter(Boolean).join(" · ")}</p>}
+          {l.catatan && <p className="mt-1 rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-700">{l.catatan}</p>}
+        </li>
+      ))}
+    </ol>
   );
 }

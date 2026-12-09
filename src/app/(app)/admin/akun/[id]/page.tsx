@@ -128,7 +128,7 @@ export default async function DetailAkun({ params }: { params: Promise<{ id: str
                 <input type="hidden" name="id" value={a.id} />
                 <p className="text-sm text-gray-600">Lakukan hanya setelah memastikan identitas pemilik akun. Sistem membuat password sementara yang wajib diganti saat masuk.</p>
                 <AreaTeks label="Cara verifikasi identitas" name="verifikasi" wajib rows={2} petunjuk={PETUNJUK_VERIFIKASI} />
-                <TombolKirim gaya="merah">Reset password</TombolKirim>
+                <TombolKirim gaya="utama">Reset password</TombolKirim>
               </FormAksi>
             </Kartu>
           )}

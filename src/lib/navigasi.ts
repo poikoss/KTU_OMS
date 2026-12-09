@@ -9,14 +9,12 @@ const SEMUA: GrupNav[] = [
     { href: "/", label: "Beranda", ikon: "ri-home-5-line" },
     { href: "/persetujuan", label: "Persetujuan", ikon: "ri-checkbox-multiple-line", syarat: adaPenugasan },
   ] },
-  { judul: "Gudang", item: [
+  { judul: "Gudang & Distribusi", item: [
     { href: "/stok", label: "Sisa Stok", ikon: "ri-stack-line", izin: "stok.lihat" },
     { href: "/stok/masuk", label: "Catat Barang Masuk", ikon: "ri-inbox-archive-line", izin: "stok.masuk.buat" },
     { href: "/stok/keluar", label: "Catat Barang Keluar", ikon: "ri-inbox-unarchive-line", izin: "stok.keluar.buat" },
     { href: "/stok/riwayat", label: "Riwayat Stok", ikon: "ri-history-line", izin: "stok.lihat" },
     { href: "/stok/koreksi", label: "Koreksi Stok", ikon: "ri-scales-3-line", izin: "stok.lihat" },
-  ] },
-  { judul: "Pengiriman", item: [
     { href: "/surat-jalan", label: "Surat Jalan", ikon: "ri-truck-line", izin: "sj.lihat" },
   ] },
   { judul: "Pembelian", item: [
@@ -29,10 +27,8 @@ const SEMUA: GrupNav[] = [
     { href: "/karyawan", label: "Karyawan", ikon: "ri-team-line", izin: "karyawan.lihat" },
     { href: "/insentif", label: "Insentif Driver", ikon: "ri-steering-2-line", izin: "insentif.lihat" },
   ] },
-  { judul: "Data Induk", item: [
+  { judul: "Data & Laporan", item: [
     { href: "/data-induk", label: "Barang, Lokasi & Satuan", ikon: "ri-database-2-line", izin: "master.lihat" },
-  ] },
-  { judul: "Laporan", item: [
     { href: "/laporan", label: "Laporan", ikon: "ri-bar-chart-box-line", izin: "laporan.lihat" },
   ] },
   { judul: "Admin", item: [

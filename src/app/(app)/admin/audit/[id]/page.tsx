@@ -58,7 +58,7 @@ export default async function DetailAudit({ params }: { params: Promise<{ id: st
   if (!a) notFound();
   return (
     <>
-      <JudulHalaman judul={<span className="font-mono text-2xl sm:text-3xl">{a.aksi}</span>} sub={`Catatan #${a.id} · ${waktu(a.waktu)}`} kembali={{ href: "/admin/audit", label: "Jejak Audit" }} aksi={<Lencana status={a.hasil} />} />
+      <JudulHalaman judul={<span className="font-mono text-2xl sm:text-3xl">{a.aksi}</span>} sub={`Catatan #${a.id} · ${waktu(a.waktu)}`} kembali={{ href: "/admin/audit", label: "Jejak Audit" }} status={<Lencana status={a.hasil} />} />
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="min-w-0 space-y-5 lg:col-span-2">
           <Kartu judul="Ringkasan">

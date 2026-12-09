@@ -24,7 +24,7 @@ export default async function DetailKaryawan({ params, searchParams }: { params:
   const pr = d.pribadi;
   return (
     <>
-      <JudulHalaman judul={kr.nama} sub={[kr.nomor_karyawan, kr.jabatan, kr.site].filter(Boolean).join(" · ")} kembali={{ href: "/karyawan", label: "Karyawan" }} aksi={<Lencana status={kr.status_aktif} />} />
+      <JudulHalaman judul={kr.nama} sub={[kr.nomor_karyawan, kr.jabatan, kr.site].filter(Boolean).join(" · ")} kembali={{ href: "/karyawan", label: "Karyawan" }} status={<Lencana status={kr.status_aktif} />} />
       <div className="grid gap-5 lg:grid-cols-2">
         <Kartu judul="Data dasar">
           {sp.ubah === "dasar" && punya(u, "karyawan.kelola") ? <FormKaryawan k={kr} site={d.p.site} /> : (

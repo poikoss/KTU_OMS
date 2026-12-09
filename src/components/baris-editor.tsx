@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { hitungBaris } from "@/lib/hitung";
 import { rupiah } from "@/lib/format";
 import { cx, kelasTombol } from "./ui";
-import { kelasIsian } from "./form";
+import { GAYA_PANAH, kelasIsian, kelasPilihan } from "./form";
 
 export interface OpsiBarang { id: string; kode: string; nama: string; satuan: string; part_number?: string | null }
 
@@ -76,7 +76,7 @@ export function BarisEditor({ barang, mode, boleLuarMaster = false, awal }: { ba
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
                 {!r.luar ? (
                   <div className="sm:col-span-7">
-                    <select aria-label={`Pilih barang ${i + 1}`} value={r.barangId} onChange={(e) => ubah(r.kunci, { barangId: e.target.value })} className={kelasIsian} required={!r.luar}>
+                    <select aria-label={`Pilih barang ${i + 1}`} value={r.barangId} onChange={(e) => ubah(r.kunci, { barangId: e.target.value })} className={kelasPilihan} style={GAYA_PANAH} required={!r.luar}>
                       <option value="">— Pilih barang —</option>
                       {(b && !tersaring.includes(b) ? [b, ...tersaring] : tersaring).map((o) => (
                         <option key={o.id} value={o.id}>{o.nama} · {o.kode}{o.part_number ? ` · ${o.part_number}` : ""}</option>
@@ -101,7 +101,7 @@ export function BarisEditor({ barang, mode, boleLuarMaster = false, awal }: { ba
                     <label className="sm:col-span-4"><span className="mb-1 block text-xs text-gray-500">Harga satuan (Rp)</span>
                       <input inputMode="decimal" type="number" step="any" min="0" value={r.harga} onChange={(e) => ubah(r.kunci, { harga: e.target.value })} className={cx(kelasIsian, "angka")} required /></label>
                     <label className="sm:col-span-3"><span className="mb-1 block text-xs text-gray-500">Diskon</span>
-                      <select value={r.diskonBentuk} onChange={(e) => ubah(r.kunci, { diskonBentuk: e.target.value as Baris["diskonBentuk"] })} className={kelasIsian}>
+                      <select value={r.diskonBentuk} onChange={(e) => ubah(r.kunci, { diskonBentuk: e.target.value as Baris["diskonBentuk"] })} className={kelasPilihan} style={GAYA_PANAH}>
                         <option value="">Tanpa diskon</option><option value="PERSEN">Persen (%)</option><option value="NOMINAL">Nominal (Rp)</option>
                       </select></label>
                     <label className="sm:col-span-2"><span className="mb-1 block text-xs text-gray-500">Nilai diskon</span>

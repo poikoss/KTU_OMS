@@ -4,7 +4,7 @@ import { detailPO } from "@/lib/services/pembelian";
 import { angka, hariIni, rupiah } from "@/lib/format";
 import { aksiCatatNota } from "@/app/aksi/pembelian";
 import { AreaTeks, FormAksi, Isian, Pilihan, TombolKirim, kelasIsian } from "@/components/form";
-import { JudulHalaman, Kartu } from "@/components/ui";
+import { BilahAksi, JudulHalaman, Kartu, TombolLink } from "@/components/ui";
 
 export const metadata = { title: "Catat Nota" };
 type R = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -38,7 +38,7 @@ export default async function Nota({ params, searchParams }: { params: Promise<{
               </div></li>;
           })}</ul>
         </Kartu>
-        <TombolKirim besar>Simpan nota</TombolKirim>
+        <BilahAksi><TombolLink href={`/pembelian/po/${id}`} gaya="garis" className="min-h-12">Batal</TombolLink><TombolKirim besar>Simpan nota</TombolKirim></BilahAksi>
       </FormAksi>
     </>
   );

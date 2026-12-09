@@ -18,7 +18,7 @@ export default async function DetailKategori({ params, searchParams }: { params:
   const kelola = punya(u, "master.kelola");
   return (
     <>
-      <JudulHalaman judul={x.nama} kembali={{ href: "/data-induk/kategori", label: "Kategori" }} aksi={<Lencana status={x.aktif ? "AKTIF" : "NONAKTIF"} />} />
+      <JudulHalaman judul={x.nama} kembali={{ href: "/data-induk/kategori", label: "Kategori" }} status={<Lencana status={x.aktif ? "AKTIF" : "NONAKTIF"} />} />
       <PesanSimpan pesan={sp.pesan} />
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="min-w-0 space-y-5 lg:col-span-2">

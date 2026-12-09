@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { cx, tombolBulat } from "./ui";
 import { aksiKeluar } from "@/app/aksi/auth";
 import { PenampungToast } from "./toast";
@@ -29,6 +29,42 @@ export function NavTautan({ href, ikon, label, lencana = 0 }: { href: string; ik
       <span className="nav-label flex-1 truncate">{label}</span>
       {lencana > 0 && <span className="nav-lencana flex h-5 min-w-5 items-center justify-center rounded-full bg-ktu-red px-1.5 text-xs text-white">{lencana}</span>}
     </Link>
+  );
+}
+
+const KUNCI_GRUP = "ktu_nav_grup";
+function langganGrup(cb: () => void) {
+  window.addEventListener(KUNCI_GRUP, cb); window.addEventListener("storage", cb);
+  return () => { window.removeEventListener(KUNCI_GRUP, cb); window.removeEventListener("storage", cb); };
+}
+
+/**
+ * Grup menu. Bila `lipat`, judulnya menjadi tombol buka/tutup; grup yang memuat halaman aktif selalu
+ * terbuka. Pilihan pengguna diingat di localStorage (hanya tampilan, bukan hak akses).
+ */
+export function GrupLipat({ judul, hrefs, lipat, children }: { judul: string; hrefs: string[]; lipat: boolean; children: ReactNode }) {
+  const path = usePathname();
+  const memuatAktif = hrefs.some((h) => aktif(path, h));
+  const simpanan = useSyncExternalStore(langganGrup, () => localStorage.getItem(KUNCI_GRUP) ?? "{}", () => "{}");
+  let pilihan: boolean | undefined;
+  try { const v = JSON.parse(simpanan)[judul]; if (typeof v === "boolean") pilihan = v; } catch { /* abaikan */ }
+  const buka = !lipat || memuatAktif || (pilihan ?? false);
+  const id = `grup-${judul.replace(/\W+/g, "-").toLowerCase()}`;
+  const ubah = () => {
+    try { const s = JSON.parse(localStorage.getItem(KUNCI_GRUP) ?? "{}"); s[judul] = !buka; localStorage.setItem(KUNCI_GRUP, JSON.stringify(s)); } catch { /* abaikan */ }
+    window.dispatchEvent(new Event(KUNCI_GRUP));
+  };
+  const kelasJudul = "nav-judul px-3 text-[11px] font-semibold uppercase tracking-wider text-gray-400";
+  return (
+    <>
+      {lipat ? (
+        <button type="button" onClick={ubah} disabled={memuatAktif} aria-expanded={buka} aria-controls={id}
+          className={cx(kelasJudul, "mb-1 flex min-h-8 w-full items-center justify-between rounded-button transition-colors hover:text-primary disabled:cursor-default disabled:hover:text-gray-400")}>
+          {judul}<i className={cx("ri-arrow-down-s-line text-base transition-transform", !buka && "-rotate-90", memuatAktif && "opacity-0")} aria-hidden />
+        </button>
+      ) : <p className={cx(kelasJudul, "mb-1.5")}>{judul}</p>}
+      <div id={id} className={cx("nav-grup-isi", !buka && "hidden")}>{children}</div>
+    </>
   );
 }
 

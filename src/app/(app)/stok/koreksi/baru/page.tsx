@@ -4,7 +4,7 @@ import { hariIni } from "@/lib/format";
 import { aksiAjukanKoreksi } from "@/app/aksi/stok";
 import { AreaTeks, FormAksi, Isian, Pilihan, TombolKirim } from "@/components/form";
 import { BarisEditor } from "@/components/baris-editor";
-import { Info, JudulHalaman, Kartu } from "@/components/ui";
+import { BilahAksi, Info, JudulHalaman, Kartu, TombolLink } from "@/components/ui";
 
 export const metadata = { title: "Ajukan Penyesuaian Stok" };
 export default async function Baru() {
@@ -22,7 +22,7 @@ export default async function Baru() {
           <div className="mt-4"><AreaTeks label="Alasan" name="alasan" wajib placeholder="mis. hasil stock opname bulanan" /></div>
         </Kartu>
         <Kartu judul="Barang dan selisih"><BarisEditor barang={d.barang} mode="selisih" /></Kartu>
-        <TombolKirim besar>Ajukan untuk persetujuan</TombolKirim>
+        <BilahAksi><TombolLink href="/stok/koreksi" gaya="garis" className="min-h-12">Batal</TombolLink><TombolKirim besar>Ajukan untuk persetujuan</TombolKirim></BilahAksi>
       </FormAksi>
     </>
   );
