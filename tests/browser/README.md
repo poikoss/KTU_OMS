@@ -1,0 +1,26 @@
+# Uji browser & pemeriksaan database (pengembangan lokal)
+
+Skrip Playwright dan pemeriksaan data yang dipakai pada regresi penuh. Bukan bagian dari `npm test`.
+
+Syarat: `npm run db` dan `npm run dev` berjalan; jalankan dari akar proyek, karena skrip membaca `.env.local` lewat `tests/e2e/bantu.ts`.
+Skrip memakai **database development (`ktu_oms`) dan data sintetis saja**.
+
+```sh
+NODE_PATH=node_modules npx tsx tests/browser/<skrip>.ts
+```
+
+| Skrip | Isi | Mengubah data? |
+|---|---|---|
+| `regresi-ui.ts` | 7 akun demo × 35 rute × desktop & HP; `PERAN=a,b` untuk sebagian | Hanya sesi & audit masuk |
+| `konsistensi.ts` | 17 pemeriksaan konsistensi data (`DBN=` untuk database lain) | Tidak |
+| `po-rls-ui.ts` | Tampilan PO per peran (`PO_ID=` wajib) | Tidak |
+| `rls-detail-ui.ts` | Detail dokumen per peran | Tidak |
+| `putus-po-ui.ts` | Persetujuan PO oleh penyetuju (`PO_ID=` PO berstatus DIAJUKAN) | Ya: PO menjadi TERBIT |
+| `akun-rls-ui.ts` | Buat akun, salah password, ganti password, keluar, MFA Manajemen | Ya: akun uji `uji.rlsui*`/`uji.rlsmgr*` baru setiap kali |
+| `koreksi-ritase-ui.ts`, `koreksi-ritase-mgr.ts`, `periode-ui.ts`, `batas-ui.ts`, `insentif-ui.ts` | Alur insentif driver | Ya: data `UJI-*` sintetis |
+| `kirim-ganda-ui.ts`, `reset-ui.ts`, `impor-reset-ui.ts` | Klik ganda, reset formulir | Ya: data `UJI-*` sintetis |
+| `bersih-ui.ts`, `cek-kunci-ui.ts` | Pembersihan `kunci_aksi` | Ya: satu `kunci_aksi` kedaluwarsa |
+| `probe-http.ts` | Header keamanan (server dev) | Tidak |
+| `probe-prod.ts`, `probe-csrf.ts` | Header & CSRF pada build produksi lokal (`BASE=`, bawaan port 3100) | Tidak (CSRF harus ditolak) |
+
+Skrip yang menambah data tidak menghapusnya. Itu disengaja: data uji tetap ada sebagai jejak (lihat `docs/STATUS_IMPLEMENTASI.md` §6).

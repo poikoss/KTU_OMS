@@ -1,0 +1,151 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { cx, tombolBulat } from "./ui";
+import { aksiKeluar } from "@/app/aksi/auth";
+import { PenampungToast } from "./toast";
+import { COOKIE_SIDEBAR } from "@/lib/tampilan";
+
+function aktif(path: string, href: string) {
+  const h = href.split("?")[0];
+  if (h === "/") return path === "/";
+  // Jalur yang lebih spesifik (mis. /stok/masuk) tidak ikut menyalakan /stok.
+  return path === h || (path.startsWith(h + "/") && !["/stok"].includes(h));
+}
+
+/** Tautan menu: teks abu-abu yang menggelap saat hover, seperti nav Noisecore; aktif ditandai garis merah KTU. */
+export function NavTautan({ href, ikon, label, lencana = 0 }: { href: string; ikon: string; label: string; lencana?: number }) {
+  const on = aktif(usePathname(), href);
+  return (
+    <Link href={href} aria-current={on ? "page" : undefined}
+      className={cx("group relative flex min-h-10 items-center gap-3 rounded-button px-3 text-sm transition-colors",
+        on ? "bg-gray-100 font-medium text-primary" : "text-gray-600 hover:text-primary")}>
+      {on && <span className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-ktu-red" aria-hidden />}
+      <i className={cx(on ? ikon.replace("-line", "-fill") : ikon, "text-lg", on ? "text-ktu-red" : "text-gray-400 transition-colors group-hover:text-primary")} aria-hidden />
+      <span className="flex-1 truncate">{label}</span>
+      {lencana > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-ktu-red px-1.5 text-xs text-white">{lencana}</span>}
+    </Link>
+  );
+}
+
+/**
+ * Kerangka aplikasi. Satu tombol ☰:
+ *  - layar lebar (≥1024px): membuka/menutup sidebar, keadaannya diingat di cookie;
+ *  - HP/tablet: membuka laci navigasi (pola #nc-drawer Noisecore) dari kiri.
+ */
+export function Kerangka({ header, nav, sidebarTutup, children }: { header: ReactNode; nav: ReactNode; sidebarTutup: boolean; children: ReactNode }) {
+  const path = usePathname();
+  const [tutup, setTutup] = useState(sidebarTutup);
+  // Laci HP terbuka hanya untuk jalur tempat ia dibuka: pindah halaman otomatis menutupnya.
+  const [laciDi, setLaciDi] = useState<string | null>(null);
+  const laci = laciDi === path;
+  const tutupLaci = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    document.body.style.overflow = laci ? "hidden" : "";
+    if (laci) tutupLaci.current?.focus();
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setLaciDi(null);
+    window.addEventListener("keydown", esc);
+    return () => { window.removeEventListener("keydown", esc); document.body.style.overflow = ""; };
+  }, [laci]);
+
+  const alihkan = () => {
+    if (window.matchMedia("(min-width: 1024px)").matches) {
+      const v = !tutup;
+      setTutup(v);
+      document.cookie = `${COOKIE_SIDEBAR}=${v ? "tutup" : "buka"}; path=/; max-age=31536000; samesite=lax`;
+    } else setLaciDi(laci ? null : path);
+  };
+
+  return (
+    <div className="flex min-h-dvh flex-col bg-gray-50 font-nc text-primary">
+      <header className="tanpa-cetak sticky top-0 z-50 bg-white shadow-sm" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+        <div className="flex h-16 items-center gap-4 px-4 sm:px-6">
+          <button type="button" onClick={alihkan} className={tombolBulat} aria-label="Menu navigasi" aria-controls="sidebar">
+            <i className="ri-menu-line" aria-hidden />
+          </button>
+          {header}
+        </div>
+      </header>
+
+      <div className="flex flex-1">
+        {/* Sidebar desktop: bisa dilipat */}
+        <aside id="sidebar" aria-label="Navigasi" inert={tutup}
+          className={cx("tanpa-cetak sticky top-16 hidden h-[calc(100dvh-4rem)] shrink-0 overflow-hidden bg-white transition-[width] duration-300 ease-out lg:block",
+            tutup ? "w-0" : "w-64 border-r border-gray-100")}>
+          <div className="h-full w-64 overflow-y-auto px-4 py-6">{nav}</div>
+        </aside>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-12 pt-8 sm:px-6 lg:px-8">{children}</main>
+          <footer className="tanpa-cetak border-t border-gray-200">
+            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-sm text-gray-500 sm:px-6 lg:px-8">
+              <span>© PT Karya Terang Utama · KTU Operations</span>
+              <span>Data perusahaan bersifat rahasia</span>
+            </div>
+          </footer>
+        </div>
+      </div>
+
+      <PenampungToast />
+
+      {/* Laci HP/tablet (pola #nc-drawer: bg-black/50, panel putih shadow-xl, kepala p-6) */}
+      <div className={cx("tanpa-cetak fixed inset-0 z-[60] overflow-hidden transition-[opacity,visibility] duration-200 lg:hidden", laci ? "visible opacity-100" : "pointer-events-none invisible opacity-0")}
+        aria-hidden={!laci} inert={!laci}>
+        <div className="absolute inset-0 bg-black/50" onClick={() => setLaciDi(null)} />
+        <div role="dialog" aria-modal="true" aria-label="Menu"
+          className={cx("absolute inset-y-0 left-0 flex w-[85%] max-w-sm flex-col bg-white shadow-xl transition-transform duration-300 ease-out", laci ? "translate-x-0" : "-translate-x-full")}>
+          <div className="border-b border-gray-100" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+            <div className="flex items-center justify-between p-6">
+              <h3 className="text-xl font-bold">Menu</h3>
+              <button ref={tutupLaci} type="button" onClick={() => setLaciDi(null)} className={tombolBulat} aria-label="Tutup menu"><i className="ri-close-line" aria-hidden /></button>
+            </div>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto p-4">{nav}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Tombol akun di header (#userButton Noisecore) dengan panel kecil: ganti password, keluar. */
+export function MenuAkun({ nama, peran }: { nama: string; peran: string }) {
+  const path = usePathname();
+  // Menu terbuka hanya di jalur tempat ia dibuka.
+  const [bukaDi, setBukaDi] = useState<string | null>(null);
+  const buka = bukaDi === path;
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!buka) return;
+    const luar = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setBukaDi(null); };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setBukaDi(null);
+    document.addEventListener("mousedown", luar); window.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", luar); window.removeEventListener("keydown", esc); };
+  }, [buka]);
+  return (
+    <div ref={ref} className="relative">
+      <button type="button" onClick={() => setBukaDi(buka ? null : path)} aria-expanded={buka} aria-haspopup="menu" className={tombolBulat}>
+        <i className="ri-user-line" aria-hidden />
+        <span className="sr-only">Menu akun {nama}</span>
+      </button>
+      {buka && (
+        <div role="menu" className="absolute right-0 top-full mt-2 w-64 animate-masuk overflow-hidden rounded-2xl bg-white shadow-lg">
+          <div className="border-b border-gray-100 p-4">
+            <p className="truncate font-semibold">{nama}</p>
+            <p className="text-sm text-gray-500">{peran}</p>
+          </div>
+          <div className="p-2">
+            <Link role="menuitem" href="/ganti-password" className="flex min-h-10 items-center gap-3 rounded-button px-3 text-sm text-gray-700 transition-colors hover:bg-gray-100 hover:text-primary">
+              <i className="ri-key-2-line text-gray-400" aria-hidden /> Ganti password
+            </Link>
+            <form action={aksiKeluar}>
+              <button role="menuitem" className="flex min-h-10 w-full items-center gap-3 rounded-button px-3 text-sm text-gray-700 transition-colors hover:bg-gray-100 hover:text-ktu-red">
+                <i className="ri-logout-box-r-line text-gray-400" aria-hidden /> Keluar
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

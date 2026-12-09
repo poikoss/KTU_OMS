@@ -1,0 +1,30 @@
+// Persetujuan PO lewat browser setelah maker-checker ditegakkan database (migrasi 017).
+import { chromium } from "@playwright/test";
+import { Client } from "pg";
+import { masuk, ENV } from "../e2e/bantu";
+const hasil: string[] = [];
+const cek = (n: string, ok: boolean, info = "") => hasil.push(`${ok ? "LULUS" : "GAGAL"} ${n} ${info}`);
+(async () => {
+  const id = process.env.PO_ID!;
+  const db = new Client({ host: "127.0.0.1", port: Number(ENV.PG_PORT), user: "ktu_owner", password: ENV.KTU_OWNER_PASSWORD, database: "ktu_oms" });
+  await db.connect();
+  const status = async () => (await db.query("SELECT status FROM po WHERE id = $1", [id])).rows[0].status;
+  cek("PO contoh masih menunggu persetujuan", (await status()) === "DIAJUKAN");
+  const b = await chromium.launch();
+  const buka = async (login: string, hp = false) => { const p = await (await b.newContext({ baseURL: "http://127.0.0.1:3000", viewport: hp ? { width: 390, height: 844 } : { width: 1366, height: 800 }, isMobile: hp })).newPage(); p.on("dialog", (d) => d.accept()); await masuk(p, login); return p; };
+  const beli = await buka("beli.demo");
+  await beli.goto(`/pembelian/po/${id}`);
+  cek("Pembuat PO (Purchasing) tidak mendapat tombol setujui", (await beli.getByRole("button", { name: /Setujui/ }).count()) === 0);
+  const m = await buka("manajemen.demo", true);
+  await m.goto(`/pembelian/po/${id}`);
+  await m.getByRole("button", { name: /Setujui & terbitkan/ }).click();
+  for (let i = 0; i < 20 && (await status()) === "DIAJUKAN"; i++) await m.waitForTimeout(500);
+  cek("Manajemen (HP, ditugaskan PO) menyetujui → PO TERBIT", (await status()) === "TERBIT", await status());
+  const j = (await db.query("SELECT count(*)::int AS n FROM persetujuan WHERE dokumen_id IN (SELECT id FROM po_revisi WHERE po_id = $1) AND aksi = 'SETUJUI'", [id])).rows[0].n;
+  cek("Jejak persetujuan tercatat atas nama penyetuju", j === 1, String(j));
+  const g = await buka("gudang.demo", true);
+  await g.goto(`/pembelian/po/${id}`);
+  cek("Gudang Pusat (HP) melihat PO terbit & bisa mencatat penerimaan", /Terbit/i.test(await g.locator("main").innerText()) && (await g.getByRole("link", { name: /penerimaan|Catat barang datang|Terima/i }).count()) > 0);
+  await b.close(); await db.end();
+  console.log(hasil.join("\n"));
+})().catch((e) => { console.error(String(e).slice(0, 500)); console.log(hasil.join("\n")); process.exit(1); });
