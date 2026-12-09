@@ -129,6 +129,8 @@ const STATUS: Record<string, [string, string]> = {
   VALID: ["Valid", "bg-sky-50 text-sky-800"],
   KARANTINA: ["Karantina", "bg-amber-50 text-amber-800"],
 };
+/** Label status yang sama dengan chip Lencana (dipakai juga untuk sumbu grafik laporan). */
+export const labelStatus = (status: string) => STATUS[status]?.[0] ?? status;
 /** Chip status (pola chip Noisecore: px-3 py-1 text-xs rounded-full). */
 export function Lencana({ status, label }: { status: string; label?: string }) {
   const [teks, gaya] = STATUS[status] ?? [status, "bg-gray-100 text-gray-700"];

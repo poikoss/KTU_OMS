@@ -28,6 +28,7 @@ NODE_PATH=node_modules npx tsx tests/browser/<skrip>.ts
 | `gerbang-ui.ts` | Gerbang staging: penolakan tanpa/salah kredensial, bypass prefetch/RSC, login+MFA di belakang gerbang (butuh `KTU_UJI_ENV_FILE`, `KTU_UJI_URL`) | Tidak |
 | `prefetch-api-ui.ts` | Tidak ada prefetch router ke `/api` (build produksi; di dev TIDAK DIUJI) | Tidak |
 | `beranda-ui.ts` | Beranda per peran: kartu sesuai izin; Rit bulan ini (Beranda) = Total rit (Insentif); tanpa rupiah; label aktivitas | Tidak |
+| `laporan-dasbor-ui.ts` | Dashboard Laporan: 7 bagian, grafik + tabel data, tooltip, saringan site mengubah angka & atur ulang, rentang cepat, tanggal tidak sah, empty state, tidak ada grafik di 18 rute lain, tablet 820px tanpa gulir horizontal, Manajemen melihat nilai, HR/Gudang ditolak; `KTU_UJI_LAYAR=<folder>` untuk tangkapan layar | Tidak |
 | `probe-http.ts` | Header keamanan (server dev) | Tidak |
 | `probe-prod.ts`, `probe-csrf.ts` | Header & CSRF pada build produksi lokal (`BASE=`, bawaan port 3100) | Tidak (CSRF harus ditolak) |
 
