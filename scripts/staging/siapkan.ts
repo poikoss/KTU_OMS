@@ -38,7 +38,13 @@ async function main() {
     const tabel = (await admin.query(`SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
         WHERE n.nspname='public' AND c.relkind IN ('r','p','v') ORDER BY 1`)).rows.map((r) => r.relname as string);
     const milikKtu = (await admin.query("SELECT to_regclass('public.schema_migrasi') IS NOT NULL ada")).rows[0].ada as boolean;
-    console.log(`Target: host=${host} ref=${refBerkas} database=${db} PostgreSQL=${versi}`);
+    const port = new URL(perlu(env, "STAGING_ADMIN_URL")).port || "5432";
+    const soket = (admin as unknown as { connection: { stream: { encrypted?: boolean; authorized?: boolean } } }).connection.stream;
+    const tls = soket.encrypted === true ? (soket.authorized === true ? "TERVERIFIKASI (CA cocok)" : "TERENKRIPSI TANPA VERIFIKASI") : "TIDAK (tanpa TLS)";
+    const region = host.match(/(ap|us|eu|sa|ca|me|af)-[a-z]+-\d/)?.[0] ?? "-";
+    console.log(`Target: host=${host} port=${port} region=${region} ref=${refBerkas} database=${db} PostgreSQL=${versi}`);
+    console.log(`TLS: ${tls}`);
+    if (refBerkas !== "lokal" && tls !== "TERVERIFIKASI (CA cocok)") throw new Error("Koneksi ke host staging harus TLS dengan sertifikat terverifikasi. Dihentikan.");
     console.log(`Skema public: ${tabel.length} tabel/view${milikKtu ? " (sudah berisi migrasi KTU-OMS)" : tabel.length ? " (BUKAN KTU-OMS)" : " (kosong)"}`);
     if (tabel.length && !milikKtu) throw new Error("Skema public berisi tabel yang bukan milik KTU-OMS. Dihentikan (bukan project staging yang kosong).");
     if (Number(versi.split(".")[0]) < 15) throw new Error(`PostgreSQL ${versi} terlalu lama (minimal 15).`);
