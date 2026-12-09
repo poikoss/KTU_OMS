@@ -74,7 +74,7 @@ Semua 49 tabel di skema `public` kini memakai RLS, **kecuali** `schema_migrasi` 
    - Ledger stok bagi pemegang `master.lihat` dalam cakupannya (perilaku lama, dipertahankan).
 6. **Akun `ktu_app` tidak punya hak `TEMP`/`CREATE` di development.** Hal ini wajib diperiksa ulang di staging/produksi.
 7. **Belum ada uji keamanan independen** (uji penetrasi) dan belum ada uji di lingkungan setara produksi.
-8. **Kode belum punya riwayat versi.** Repo git lokal sudah dibuat (9 Des) tetapi belum ada commit.
+8. **Riwayat versi hanya lokal.** Repo git lokal dengan commit pertama `ddc22e4` (9 Des); belum ada salinan repo di luar mesin ini (remote privat butuh izin terpisah).
    - Tidak ada riwayat perubahan, tinjauan, atau titik kembali.
    - Commit membutuhkan izin terpisah dari pemilik proyek.
 
@@ -152,7 +152,7 @@ Tanda: **[UAT]** = wajib sebelum UAT formal oleh pengguna KTU; **[PROD]** = waji
 
 | # | Pekerjaan | Untuk | Bergantung pada |
 |---|---|---|---|
-| P0-1 | Kode ke sistem kendali versi (repositori privat, tanpa rahasia/data perusahaan). **9 Des: repo lokal + pengaman dibuat; belum ada commit** | UAT+PROD | Izin pemilik proyek (identitas & commit pertama) |
+| P0-1 | Kode ke sistem kendali versi (repositori privat, tanpa rahasia/data perusahaan). **Selesai 9 Des: commit pertama `ddc22e4`, tanpa remote** | UAT+PROD | Izin pemilik proyek (identitas & commit pertama) |
 | P0-2 | Keputusan KTU: penyetuju resmi per jenis dokumen & site, peran fungsional final (Q-ROLE-1/2) | UAT+PROD | KTU |
 | P0-3 | Lingkungan staging/UAT terpisah dan privat, HTTPS, manajemen rahasia; terapkan migrasi 001–017; periksa ulang hak `ktu_app` (tanpa TEMP/CREATE) dan uji SQL per peran di sana | UAT+PROD | Persetujuan infrastruktur |
 | P0-4 | Rencana & skenario UAT, panduan singkat per peran, akun penguji bernama | UAT | Otorisasi dokumen TESTING_PLAN |
