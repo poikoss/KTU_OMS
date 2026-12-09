@@ -205,3 +205,13 @@ Tanda: **[UAT]** = wajib sebelum UAT formal oleh pengguna KTU; **[PROD]** = waji
 - **Siap untuk produksi?**
   - **Tidak.**
   - Infrastruktur, backup & pemulihan, pemantauan, migrasi data asli, keputusan KTU, UAT, dan uji keamanan independen belum ada (P0-3 sampai P0-10).
+
+## Pembaruan 9 Des 2026 — putaran UI & daftar (commit 2b6f189 … a62477a)
+
+- Sidebar desktop: penuh ↔ rail ikon (cookie `ktu_sidebar`), label tetap terbaca pembaca layar; drawer HP tetap; lencana dev Next dimatikan.
+- Beranda: kepala ringkas, KPI per peran, antrean kerja + Arahan Manajemen, grafik tren batang (dengan tabel tersembunyi untuk pembaca layar), kartu ringkasan per bidang, pergerakan stok + aktivitas. Semua angka dari kueri nyata.
+- Daftar PR/PO/Surat Jalan/Koreksi: chip status berjumlah + pencarian; Penawaran: pencarian; Akun & Karyawan: bilah angka.
+- Paginasi 50 baris (opsional di layanan; pemilih formulir tidak terpengaruh) menggantikan pemotongan diam-diam 200–500 baris.
+- B10 (bocor identitas vendor di daftar penawaran) diperbaiki + uji regresi.
+- Verifikasi: tsc, ESLint bersih; vitest 18 berkas / 218 uji lulus; `next build` sukses; `regresi-ui` 7 peran × desktop/HP: 0 temuan; konsistensi, rls-detail-ui, probe-http, probe-prod, probe-csrf lulus.
+- Belum: `po-rls-ui` tidak dijalankan ulang di putaran ini (butuh `PO_ID`); skrip alur yang mengubah data tidak dijalankan ulang; halaman detail/formulir tidak ditata ulang.
