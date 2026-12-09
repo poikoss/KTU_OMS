@@ -15,7 +15,8 @@ const cek = (n: string, ok: boolean, info = "") => hasil.push(`${ok ? "LULUS" : 
   for (const k of ["content-security-policy", "x-frame-options", "x-content-type-options", "referrer-policy", "permissions-policy"]) cek(`header ${k}`, !!h.get(k), (h.get(k) ?? "").slice(0, 80));
   cek("tanpa X-Powered-By", !h.get("x-powered-by"));
   const csp = h.get("content-security-policy") ?? "";
-  cek("CSP tanpa unsafe-eval / script unsafe-inline", !/unsafe-eval/.test(csp) && !/script-src[^;]*'unsafe-inline'(?![^;]*nonce)/.test(csp), csp.match(/script-src[^;]*/)?.[0] ?? "");
+  // Server dev sengaja memakai 'unsafe-eval' (src/proxy.ts, hanya NODE_ENV=development); larangannya diuji di probe-prod.ts.
+  cek("CSP script tanpa unsafe-inline (unsafe-eval diuji di probe-prod)", !!csp && !/script-src[^;]*'unsafe-inline'(?![^;]*nonce)/.test(csp), csp.match(/script-src[^;]*/)?.[0]?.replace(/nonce-[^']+/, "nonce-…") ?? "");
   // 3) cookie sesi
   const b = await chromium.launch();
   const ctx = await b.newContext({ baseURL: B });
@@ -42,7 +43,7 @@ const cek = (n: string, ok: boolean, info = "") => hasil.push(`${ok ? "LULUS" : 
     const r = await fetch(B + "/stok/masuk", { method: "POST", body: fd, redirect: "manual", headers: { cookie, origin: "https://penyerang.contoh", "next-action": nextAction } });
     const t = await r.text();
     cek("server action dari Origin asing ditolak (CSRF)", r.status >= 400 || /Invalid Server Actions request|origin/i.test(t), `${r.status} ${t.slice(0, 120).replace(/\s+/g, " ")}`);
-  } else cek("server action ditemukan untuk uji CSRF", false, "tidak ada id aksi di formulir");
+  } else hasil.push("INFO uji CSRF dev dilewati: formulir klien tidak memuat $ACTION_ID_; uji CSRF berlaku ada di probe-csrf.ts (build produksi)");
   await b.close();
   console.log(hasil.join("\n"));
 })().catch((e) => { console.error(e); console.log(hasil.join("\n")); process.exit(1); });

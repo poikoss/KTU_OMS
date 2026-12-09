@@ -17,7 +17,9 @@ const cek = (n: string, ok: boolean, info = "") => hasil.push(`${ok ? "LULUS" : 
   if (poPusat) {
     await g.goto(`/pembelian/po/${poPusat.id}`);
     const t = await g.locator("main").innerText();
-    cek("Gudang (HP): PO gudangnya tampil dengan nama vendor", t.includes(poPusat.vendor), poPusat.vendor);
+    // B4: identitas vendor hanya untuk pemegang harga.lihat; Logistik Gudang melihat PO tanpa nama vendor.
+    cek("Gudang (HP): PO gudangnya tampil", !/tidak ditemukan|404/i.test(t));
+    cek("Gudang (HP): nama vendor disembunyikan (B4)", !t.includes(poPusat.vendor), poPusat.vendor);
   } else cek("ada PO untuk gudang demo", false);
   if (poLain) {
     await g.goto(`/pembelian/po/${poLain.id}`);
