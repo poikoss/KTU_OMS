@@ -8,7 +8,7 @@ export function Paginasi({ total, hal, perHalaman, dasar, sp }: { total: number;
   const jumlahHal = Math.max(1, Math.ceil(total / perHalaman));
   if (total === 0) return null;
   const ke = (n: number) => {
-    const q = new URLSearchParams(Object.entries(sp).filter(([k, v]) => v && k !== "hal" && k !== "pesan") as [string, string][]);
+    const q = new URLSearchParams(Object.entries(sp).filter(([k, v]) => v && k !== "hal" && k !== "pesan" && k !== "baru") as [string, string][]);
     if (n > 1) q.set("hal", String(n));
     const s = q.toString();
     return s ? `${dasar}?${s}` : dasar;

@@ -6,6 +6,7 @@ import { putuskan, jejakAjukan, type Keputusan } from "./putusan";
 import {
   catat, lokasiGudang, opsTeks, semuaLokasi, wajibIzin, wajibIzinGudang, wajibPositif, wajibTanggal, wajibTeks, type Ktx,
 } from "./konteks";
+import { batasHal } from "../paginasi";
 
 export interface PostMutasi {
   nomor: string; jenis: "MASUK" | "KELUAR" | "PENYESUAIAN" | "PEMBALIKAN";
@@ -173,17 +174,17 @@ export async function riwayatMutasi(k: Ktx, f: { gudangId?: string; barangId?: s
   return r.rows;
 }
 
-export async function daftarKoreksi(k: Ktx, f: { status?: string; cari?: string } = {}) {
+export async function daftarKoreksi(k: Ktx, f: { status?: string; cari?: string; halaman?: number } = {}) {
   await wajibIzin(k, "stok.lihat");
   const cak = cakupanGudang(k.u, "stok.lihat", await semuaLokasi(k.db));
   const r = await k.db.query(
-    `SELECT ks.*, g.nama AS gudang, p.nama_tampil AS pembuat, q.nama_tampil AS pemutus,
+    `SELECT ks.*, count(*) OVER () AS total_baris, g.nama AS gudang, p.nama_tampil AS pembuat, q.nama_tampil AS pemutus,
             (SELECT count(*) FROM koreksi_stok_baris WHERE koreksi_id = ks.id) AS jumlah_baris
      FROM koreksi_stok ks JOIN gudang g ON g.id = ks.gudang_id JOIN pengguna_nama p ON p.id = ks.dibuat_oleh
      LEFT JOIN pengguna_nama q ON q.id = ks.diputus_oleh
      WHERE ($1::uuid[] IS NULL OR ks.gudang_id = ANY($1)) AND ($2::text IS NULL OR ks.status = $2)
        AND ($3::text IS NULL OR ks.nomor ILIKE '%'||$3||'%' OR ks.alasan ILIKE '%'||$3||'%' OR g.nama ILIKE '%'||$3||'%')
-     ORDER BY ks.dibuat_pada DESC LIMIT 200`, [cak === "SEMUA" ? null : cak, f.status || null, f.cari?.trim() || null]);
+     ORDER BY ks.dibuat_pada DESC ${batasHal(f.halaman, 200)}`, [cak === "SEMUA" ? null : cak, f.status || null, f.cari?.trim() || null]);
   return r.rows;
 }
 

@@ -1,4 +1,7 @@
 import { muat } from "@/lib/halaman";
+import { nomorHal, PER_DAFTAR, totalDari, urlHalPertama } from "@/lib/paginasi";
+import { redirect } from "next/navigation";
+import { Paginasi } from "@/components/data-induk";
 import { daftarPenawaran } from "@/lib/services/pembelian";
 import { punya } from "@/lib/izin";
 import { rupiah, tanggal } from "@/lib/format";
@@ -6,9 +9,10 @@ import { Daftar, Info, JudulHalaman, Kosong, TombolLink } from "@/components/ui"
 import { Saring, SaringTeks } from "@/components/saring";
 
 export const metadata = { title: "Penawaran Vendor" };
-export default async function Penawaran({ searchParams }: { searchParams: Promise<{ baru?: string; cari?: string }> }) {
+export default async function Penawaran({ searchParams }: { searchParams: Promise<{ baru?: string; cari?: string; hal?: string }> }) {
   const sp = await searchParams;
-  const { u, d } = await muat("po.lihat", (k) => daftarPenawaran(k, sp));
+  const { u, d } = await muat("po.lihat", (k) => daftarPenawaran(k, { ...sp, halaman: nomorHal(sp.hal) }));
+  if (nomorHal(sp.hal) > 1 && !d.length) redirect(urlHalPertama("/pembelian/penawaran", sp));
   const harga = punya(u, "harga.lihat");
   return (
     <>
@@ -26,6 +30,7 @@ export default async function Penawaran({ searchParams }: { searchParams: Promis
           { judul: "Berlaku sampai", isi: (r) => tanggal(r.berlaku_sampai) },
           ...(harga ? [{ judul: "Nilai baris", kanan: true, isi: (r: Record<string, string>) => rupiah(r.jumlah_baris_nilai) }] : []),
         ]} kosong={<Kosong judul={sp.cari ? "Tidak ada penawaran yang cocok" : "Belum ada penawaran"} ikon="ri-price-tag-3-line" />} />
+      <Paginasi total={totalDari(d)} hal={nomorHal(sp.hal)} perHalaman={PER_DAFTAR} dasar="/pembelian/penawaran" sp={sp} />
     </>
   );
 }
