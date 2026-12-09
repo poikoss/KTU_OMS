@@ -76,7 +76,8 @@ async function periodeTerkunci(db: Db, tanggal: string | null): Promise<string |
 }
 
 // Status efektif satu ritase, dihitung dari koreksinya (catatan asli tidak pernah diubah).
-const STATUS_RITASE = `CASE
+/** Status ritase dari koreksi yang disetujui/diajukan (alias tabel ritase harus `r`). Dipakai juga di Beranda. */
+export const STATUS_RITASE = `CASE
     WHEN EXISTS (SELECT 1 FROM koreksi_ritase x WHERE x.ritase_id = r.id AND x.status = 'DISETUJUI' AND x.jenis = 'BATAL') THEN 'DIBATALKAN'
     WHEN EXISTS (SELECT 1 FROM koreksi_ritase x WHERE x.ritase_id = r.id AND x.status = 'DISETUJUI' AND x.jenis = 'UBAH') THEN 'DIGANTI'
     WHEN EXISTS (SELECT 1 FROM koreksi_ritase x WHERE x.ritase_id = r.id AND x.status = 'DIAJUKAN') THEN 'KOREKSI_DIAJUKAN'

@@ -3,6 +3,7 @@ import { semuaLokasi, wajibIzin, type Ktx } from "./konteks";
 import { nilaiPengaturan } from "./pengaturan";
 import { cariAudit } from "./jejak";
 import { AksesDitolak } from "../galat";
+import { STATUS_RITASE } from "./insentif";
 
 export interface Ajuan { jenis: JenisPersetujuan; id: string; nomor: string; judul: string; pembuat: string; waktu: string; href: string; bolehPutus: boolean; alasan?: string }
 
@@ -189,6 +190,36 @@ export async function dasbor(k: Ktx) {
   }
 
   // ---- Karyawan ----------------------------------------------------------------------------
+  // ---- Insentif driver: HANYA jumlah catatan/rit (tanpa nilai rupiah; perhitungan nonaktif sampai Q-INC) ----
+  const insentif = punya(k.u, "insentif.lihat") ? await (async () => {
+    const st = site("insentif.lihat");
+    const s = (await k.db.query(
+      `WITH r AS (SELECT r.*, ${STATUS_RITASE} AS status_ritase FROM ritase r WHERE ($1::uuid[] IS NULL OR r.site_id = ANY($1))),
+            hari AS (SELECT (now() AT TIME ZONE 'Asia/Jakarta')::date AS d)
+       SELECT (SELECT coalesce(sum(jumlah_rit), 0) FROM r, hari WHERE r.tanggal = hari.d AND status_ritase IN ('BERLAKU','KOREKSI_DIAJUKAN')) AS rit_hari_ini,
+              (SELECT count(*) FROM r, hari WHERE r.tanggal = hari.d AND status_ritase IN ('BERLAKU','KOREKSI_DIAJUKAN')) AS catatan_hari_ini,
+              (SELECT coalesce(sum(jumlah_rit), 0) FROM r, hari WHERE r.tanggal >= ${AWAL_BULAN} AND r.tanggal <= hari.d AND status_ritase IN ('BERLAKU','KOREKSI_DIAJUKAN')) AS rit_bulan,
+              (SELECT count(*) FROM r, hari WHERE r.tanggal >= ${AWAL_BULAN} AND r.tanggal <= hari.d AND status_ritase IN ('BERLAKU','KOREKSI_DIAJUKAN')) AS catatan_bulan,
+              (SELECT count(DISTINCT driver_karyawan_id) FROM r, hari WHERE r.tanggal >= ${AWAL_BULAN} AND r.tanggal <= hari.d AND status_ritase IN ('BERLAKU','KOREKSI_DIAJUKAN')) AS driver_bulan,
+              (SELECT count(*) FROM r, hari WHERE r.tanggal >= ${AWAL_BULAN} AND r.tanggal <= hari.d AND status_ritase IN ('BERLAKU','KOREKSI_DIAJUKAN') AND driver_karyawan_id IS NULL) AS tanpa_driver_bulan,
+              (SELECT count(*) FROM koreksi_ritase x WHERE x.status = 'DIAJUKAN' AND ($1::uuid[] IS NULL OR x.site_id = ANY($1))) AS koreksi_menunggu,
+              (SELECT count(*) FROM r, hari WHERE r.tanggal = hari.d AND r.dibuat_oleh = $2 AND status_ritase IN ('BERLAKU','KOREKSI_DIAJUKAN')) AS dicatat_saya_hari_ini`,
+      [st, k.u.id])).rows[0];
+    const periode = (await k.db.query(
+      `SELECT p.id, p.kode, p.mulai::text, p.selesai::text,
+              EXISTS (SELECT 1 FROM penutupan_periode t WHERE t.periode_id = p.id AND t.status = 'DISETUJUI') AS ditutup
+         FROM insentif_periode p WHERE (now() AT TIME ZONE 'Asia/Jakarta')::date BETWEEN p.mulai AND p.selesai ORDER BY p.mulai DESC LIMIT 1`)).rows[0] as
+      { id: string; kode: string; mulai: string; selesai: string; ditutup: boolean } | undefined;
+    const terbaru = (await k.db.query(
+      `SELECT r.id, r.tanggal::text, r.unit, r.jumlah_rit, ${STATUS_RITASE} AS status_ritase, s.nama AS site, kr.nama AS driver
+         FROM ritase r JOIN site s ON s.id = r.site_id LEFT JOIN karyawan kr ON kr.id = r.driver_karyawan_id
+        WHERE ($1::uuid[] IS NULL OR r.site_id = ANY($1)) ORDER BY r.dibuat_pada DESC LIMIT 5`, [st])).rows as
+      { id: string; tanggal: string; unit: string; jumlah_rit: number; status_ritase: string; site: string; driver: string | null }[];
+    return { ritHariIni: n(s.rit_hari_ini), catatanHariIni: n(s.catatan_hari_ini), ritBulan: n(s.rit_bulan), catatanBulan: n(s.catatan_bulan),
+      driverBulan: n(s.driver_bulan), tanpaDriverBulan: n(s.tanpa_driver_bulan), koreksiMenunggu: n(s.koreksi_menunggu),
+      dicatatSayaHariIni: n(s.dicatat_saya_hari_ini), periode: periode ?? null, terbaru };
+  })() : null;
+
   const karyawan = punya(k.u, "karyawan.lihat") ? await (async () => {
     const s = (await k.db.query(
       `SELECT count(*) FILTER (WHERE status_aktif = 'AKTIF') AS aktif, count(*) FILTER (WHERE status_aktif = 'NONAKTIF') AS nonaktif,
@@ -230,7 +261,7 @@ export async function dasbor(k: Ktx) {
     [gudang("stok.lihat"), site("sj.lihat"), site("po.lihat")])).rows as { bulan: string; masuk: number; keluar: number; sj_kirim: number; po_terbit: number }[] : undefined;
 
   const arahan = await nilaiPengaturan<{ teks: string }>(k.db, "arahan_manajemen");
-  return { ajuan, ajuanSaya, aktivitasSaya, drafSJSaya, stok, distribusi, kirimanMasuk, pengadaan, karyawan, akun, tren, perhatian, arahan };
+  return { ajuan, ajuanSaya, aktivitasSaya, drafSJSaya, stok, distribusi, kirimanMasuk, pengadaan, karyawan, akun, insentif, tren, perhatian, arahan };
 }
 export type Dasbor = Awaited<ReturnType<typeof dasbor>>;
 

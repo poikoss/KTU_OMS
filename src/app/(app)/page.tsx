@@ -7,6 +7,7 @@ import { angka, tanggal, waktu } from "@/lib/format";
 import { Info, Kartu, Kosong, Lencana, Statistik, Tertunda, cx, kelasTombol } from "@/components/ui";
 import { AreaTeks, FormAksi, TombolKirim } from "@/components/form";
 import { aksiUbahArahan } from "@/app/aksi/umum";
+import { labelAksi } from "@/lib/label-aksi";
 
 export const metadata = { title: "Beranda" };
 
@@ -17,6 +18,16 @@ const ke = (href: string) => (sudahAda(href) ? href : undefined);
 const tautanKecil = "text-sm font-medium text-gray-500 transition-colors hover:text-primary";
 const daftar = "-my-2 divide-y divide-gray-100";
 const barisTautan = "flex items-center justify-between gap-3 py-3 transition-colors hover:text-ktu-red";
+/** Kolom kartu angka per jumlah kartu (≥1024px). Baris terakhir yang tidak penuh diisi kartu terakhir yang melebar. */
+const GRID_STAT: Record<number, string> = {
+  1: "lg:grid-cols-1", 2: "lg:grid-cols-2", 3: "lg:grid-cols-3", 4: "lg:grid-cols-4",
+  5: "lg:grid-cols-3 lg:[&>*:last-child]:col-span-2 xl:grid-cols-5 xl:[&>*:last-child]:col-span-1", 6: "lg:grid-cols-3", 7: "lg:grid-cols-4 lg:[&>*:last-child]:col-span-2", 8: "lg:grid-cols-4",
+};
+/** Kartu ringkasan: maks. 3 kolom agar baris angka tidak terbungkus; baris terakhir yang tidak penuh diisi kartu terakhir. */
+const GRID_RINGKAS: Record<number, string> = {
+  2: "", 3: "xl:grid-cols-3 max-xl:[&>*:last-child]:md:col-span-2", 4: "",
+  5: "xl:grid-cols-3 max-xl:[&>*:last-child]:md:col-span-2 xl:[&>*:last-child]:col-span-2",
+};
 const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 
 /** Baris angka kecil di dalam kartu ringkasan; tidak dirender bila datanya tidak boleh dilihat. */
@@ -32,8 +43,8 @@ function DaftarAktivitas({ data, tampilPelaku }: { data: { id: string; aksi: str
     <ol className={daftar}>
       {data.map((a) => (
         <li key={a.id} className="py-2.5">
-          <div className="flex items-center justify-between gap-2"><span className="truncate font-mono text-xs text-gray-800">{a.aksi}</span><Lencana status={a.hasil} /></div>
-          <p className="mt-0.5 text-xs text-gray-500">{waktu(a.waktu)}{tampilPelaku ? ` · ${a.login_id ?? "sistem"}` : ""}</p>
+          <div className="flex items-center justify-between gap-2"><span className="truncate text-sm font-medium text-primary">{labelAksi(a.aksi)}</span><Lencana status={a.hasil} /></div>
+          <p className="mt-0.5 truncate text-xs text-gray-500">{waktu(a.waktu)}{tampilPelaku ? ` · ${a.login_id ?? "sistem"}` : ""} · <span className="font-mono text-[11px] text-gray-400">{a.aksi}</span></p>
         </li>
       ))}
     </ol>
@@ -117,7 +128,22 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
     r.pengadaan?.poTerbuka !== undefined && <Statistik key="po" label="PO terbuka" nilai={angka(r.pengadaan.poTerbuka)} ikon="ri-shopping-bag-3-line" catatan={`${angka(r.pengadaan.poMenunggu ?? 0)} menunggu terbit`} href="/pembelian/po" />,
     r.pengadaan?.prMenunggu !== undefined && <Statistik key="pr" label="Permintaan menunggu" nilai={angka(r.pengadaan.prMenunggu)} ikon="ri-file-list-3-line" catatan={`${angka(r.pengadaan.prBelumPO ?? 0)} disetujui belum jadi PO`} href="/pembelian/pr" />,
     r.akun && <Statistik key="akun" label="Akun aktif" nilai={angka(r.akun.aktif)} ikon="ri-shield-user-line" catatan={`${angka(r.akun.terkunci)} terkunci`} href="/admin/akun" />,
-  ].filter(Boolean).slice(0, 8);
+  ].filter(Boolean);
+  // Kartu pelengkap hanya mengisi slot yang tersisa (maks. 8), agar akun dengan sedikit bidang tidak melihat baris kosong
+  // dan kartu utama pimpinan tidak tergeser. Semua angka tetap dari data yang boleh dilihat akun ini.
+  const pelengkap = [
+    r.insentif && <Statistik key="rit-bulan" label="Rit bulan ini" nilai={angka(r.insentif.ritBulan)} ikon="ri-calendar-check-line"
+      catatan={`${angka(r.insentif.catatanBulan)} catatan · ${angka(r.insentif.driverBulan)} driver`} href="/insentif" />,
+    r.insentif && <Statistik key="rit-hari" label="Rit hari ini" nilai={angka(r.insentif.ritHariIni)} ikon="ri-steering-2-line"
+      catatan={`${angka(r.insentif.catatanHariIni)} catatan${punya(u, "ritase.buat") ? ` · ${angka(r.insentif.dicatatSayaHariIni)} oleh Anda` : ""}`} href="/insentif" />,
+    r.insentif && <Statistik key="kor-rit" label="Koreksi ritase menunggu" nilai={angka(r.insentif.koreksiMenunggu)} ikon="ri-edit-box-line"
+      catatan={r.insentif.periode ? `periode ${r.insentif.periode.kode}${r.insentif.periode.ditutup ? " (ditutup)" : ""}` : "belum ada periode untuk hari ini"} href="/insentif" />,
+    r.karyawan && <Statistik key="kry-akun" label="Karyawan tanpa akun" nilai={angka(r.karyawan.aktif - r.karyawan.punyaAkun)} ikon="ri-user-unfollow-line"
+      catatan="aktif, belum punya akun aplikasi" href="/karyawan" />,
+    r.karyawan && <Statistik key="kry-site" label="Belum ditempatkan" nilai={angka(r.karyawan.tanpaSite)} ikon="ri-map-pin-line"
+      catatan="karyawan aktif tanpa site" href="/karyawan" />,
+  ].filter(Boolean);
+  const statSemua = [...stat, ...pelengkap].slice(0, 8);
 
   const adaAntrean = r.ajuan.length > 0 || adaPenugasan(u) || !!r.kirimanMasuk || !!r.drafSJSaya;
   const ringkas = [
@@ -166,6 +192,28 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
             </ul>
           </div>
         )}
+      </Kartu>
+    ),
+    r.insentif && (
+      <Kartu key="insentif" className="h-full" judul="Insentif driver" aksi={<Link href="/insentif" className={tautanKecil}>Ritase →</Link>}>
+        <div className="mb-3 rounded-xl bg-gray-50 px-4 py-3 text-sm">
+          <p className="text-xs font-medium uppercase tracking-wider text-gray-500">Periode hari ini</p>
+          {r.insentif.periode ? (
+            <p className="mt-1 flex flex-wrap items-center gap-2 font-medium text-primary">
+              {ke(`/insentif/periode/${r.insentif.periode.id}`) ? <Link href={`/insentif/periode/${r.insentif.periode.id}`} className="hover:text-ktu-red">{r.insentif.periode.kode}</Link> : r.insentif.periode.kode}
+              <span className="text-xs font-normal text-gray-500">{tanggal(r.insentif.periode.mulai)} – {tanggal(r.insentif.periode.selesai)}</span>
+              {r.insentif.periode.ditutup && <Lencana status="DITUTUP" label="Ditutup" />}
+            </p>
+          ) : <p className="mt-1 text-gray-600">Belum ada periode yang mencakup hari ini.</p>}
+        </div>
+        <ul className={daftar}>
+          <Angka label="Rit bulan ini (catatan berlaku)" nilai={r.insentif.ritBulan} />
+          <Angka label="Catatan ritase bulan ini" nilai={r.insentif.catatanBulan} href="/insentif" />
+          <Angka label="Driver tercatat bulan ini" nilai={r.insentif.driverBulan} />
+          <Angka label="Catatan tanpa driver (bulan ini)" nilai={r.insentif.tanpaDriverBulan} tanda />
+          <Angka label="Koreksi ritase menunggu" nilai={r.insentif.koreksiMenunggu} href="/insentif" tanda />
+        </ul>
+        <p className="mt-4 flex gap-2 text-xs text-gray-500"><i className="ri-information-line" aria-hidden />Nilai insentif belum dihitung sampai aturan KTU dikonfirmasi (Q-INC).</p>
       </Kartu>
     ),
     r.akun && (
@@ -217,7 +265,7 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
         </section>
       )}
 
-      {stat.length > 0 && <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 max-lg:[&>*:last-child:nth-child(odd)]:col-span-2">{stat}</div>}
+      {statSemua.length > 0 && <div className={cx("grid grid-cols-2 gap-3 sm:gap-4 max-lg:[&>*:last-child:nth-child(odd)]:col-span-2", GRID_STAT[statSemua.length])}>{statSemua}</div>}
 
       {/* Baris 1: antrean kerja + arahan manajemen */}
       <div className="grid gap-5 lg:grid-cols-3">
@@ -319,15 +367,11 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
         </div>
       )}
 
-      {/* Baris 3: kartu ringkasan per bidang, tinggi seragam */}
-      {ringkas.length > 0 && (
-        <div className={cx("grid gap-5 md:grid-cols-2", ringkas.length === 3 ? "xl:grid-cols-3" : ringkas.length >= 4 ? "xl:grid-cols-4" : "")}>{ringkas}</div>
-      )}
-
-      {/* Baris 4: pergerakan stok + aktivitas */}
-      <div className="grid gap-5 lg:grid-cols-2">
-        {r.stok && (
-          <Kartu className="h-full min-w-0" judul="Pergerakan stok terbaru" aksi={<Link href="/stok/riwayat" className={tautanKecil}>Riwayat →</Link>}>
+      {/* Baris 3–4: ringkasan per bidang, lalu daftar (pergerakan stok / ritase / aktivitas). Satu kartu ringkasan dipasangkan
+          dengan daftar pertama agar tidak melebar penuh dengan angka jauh di kanan. */}
+      {(() => {
+        const bawah = [
+          r.stok && <div key="stok" className="min-w-0">{<Kartu className="h-full min-w-0" judul="Pergerakan stok terbaru" aksi={<Link href="/stok/riwayat" className={tautanKecil}>Riwayat →</Link>}>
             {r.stok.mutasi.length ? (
               <ul className={daftar}>
                 {r.stok.mutasi.map((m) => (
@@ -343,16 +387,40 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
                 ))}
               </ul>
             ) : <Kosong judul="Belum ada pergerakan stok" />}
-          </Kartu>
-        )}
-        {audit ? (
-          <Kartu className={cx("h-full min-w-0", !r.stok && "lg:col-span-2")} judul="Aktivitas sistem" aksi={ke("/admin/audit") && <Link href="/admin/audit" className={tautanKecil}>Jejak audit →</Link>}>
+          </Kartu>}</div>,
+          !r.stok && r.insentif && <div key="ritase" className="min-w-0">{<Kartu className="h-full min-w-0" judul="Ritase terbaru" aksi={<Link href="/insentif" className={tautanKecil}>Semua →</Link>}>
+            {r.insentif.terbaru.length ? (
+              <ul className={daftar}>
+                {r.insentif.terbaru.map((t) => (
+                  <li key={t.id}><Link href={`/insentif/ritase/${t.id}`} className={barisTautan}>
+                    <div className="min-w-0"><p className="truncate text-sm font-medium">{t.driver ?? "Driver belum diisi"} · {t.unit}</p>
+                      <p className="truncate text-xs text-gray-500">{t.site} · {tanggal(t.tanggal)}</p></div>
+                    <span className="flex shrink-0 items-center gap-2"><span className="angka text-sm font-semibold">{angka(t.jumlah_rit)} rit</span>
+                      {t.status_ritase !== "BERLAKU" && <Lencana status={t.status_ritase} />}</span></Link></li>
+                ))}
+              </ul>
+            ) : <Kosong judul="Belum ada ritase tercatat" ikon="ri-steering-2-line" />}
+          </Kartu>}</div>,
+          <div key="aktivitas" className="min-w-0">{audit ? (
+          <Kartu className="h-full min-w-0" judul="Aktivitas sistem" aksi={ke("/admin/audit") && <Link href="/admin/audit" className={tautanKecil}>Jejak audit →</Link>}>
             <DaftarAktivitas data={audit} tampilPelaku />
           </Kartu>
         ) : (
-          <Kartu className={cx("h-full min-w-0", !r.stok && "lg:col-span-2")} judul="Aktivitas terakhir saya"><DaftarAktivitas data={r.aktivitasSaya} tampilPelaku={false} /></Kartu>
-        )}
-      </div>
+          <Kartu className="h-full min-w-0" judul="Aktivitas terakhir saya"><DaftarAktivitas data={r.aktivitasSaya} tampilPelaku={false} /></Kartu>
+        )}</div>,
+        ].filter(Boolean);
+        const pasang = ringkas.length === 1;
+        const sisa = pasang ? bawah.slice(1) : bawah;
+        return (
+          <>
+            {pasang ? <div className="grid gap-5 lg:grid-cols-2">{ringkas[0]}{bawah[0]}</div>
+              : ringkas.length > 1 && (
+                <div className={cx("grid gap-5 md:grid-cols-2", GRID_RINGKAS[ringkas.length] ?? "xl:grid-cols-3")}>{ringkas}</div>
+              )}
+            {sisa.length > 0 && <div className={cx("grid gap-5", sisa.length > 1 && "lg:grid-cols-2")}>{sisa}</div>}
+          </>
+        );
+      })()}
 
       {r.stok && (
         <Tertunda kode="Q-INV-4">Label status stok (habis / menipis / waktunya pesan / aman / berlebih) belum ditampilkan karena aturan batasnya belum dikonfirmasi. Angka sisa stok dan batas min/ROP/max tetap terlihat di halaman Sisa Stok.</Tertunda>
