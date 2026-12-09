@@ -12,7 +12,7 @@ Rincian teknis dan hasil uji lengkap: `docs/STATUS_IMPLEMENTASI.md`.
 |---|---|---|
 | Penyelesaian pengembangan | **≈ 77%** | Modul inti operasional berfungsi dan teruji sampai database; perhitungan insentif, timesheet, notifikasi, dan lampiran belum ada |
 | Kesiapan UAT | **≈ 54%** | Siap untuk **UAT terbatas yang dipandu** di lingkungan lokal dengan data sintetis; belum siap untuk UAT formal oleh pengguna KTU |
-| Kesiapan produksi | **≈ 32%** | Belum siap: infrastruktur, backup/pemulihan, pemantauan, keputusan KTU, migrasi data asli, UAT, dan uji keamanan independen belum ada |
+| Kesiapan produksi | **≈ 36%** | Belum siap: infrastruktur nyata (persiapan staging sudah tervalidasi lokal), backup/pemulihan, pemantauan, keputusan KTU, migrasi data asli, UAT, dan uji keamanan independen belum ada |
 | Status keamanan database (R1) | **DITUTUP**, dengan pengecualian & sisa risiko terdokumentasi (§2.3) | RLS di semua tabel kecuali `schema_migrasi` |
 
 Pekerjaan keamanan yang lulus **tidak** menaikkan penyelesaian fungsi. Ia hanya menaikkan komponen "kontrol keamanan aplikasi & database" pada kesiapan produksi.
@@ -91,7 +91,7 @@ Semua 49 tabel di skema `public` kini memakai RLS, **kecuali** `schema_migrasi` 
 - Bobot adalah **penilaian tim pengembang** dan perlu dikonfirmasi KTU.
 - Angka dibulatkan; selisih beberapa poin tidak bermakna.
 
-### 3.2 Penyelesaian pengembangan: ≈ 77%
+### 3.2 Penyelesaian pengembangan: ≈ 78%
 
 | Modul | Bobot | Skor | Kontribusi | Bukti / yang kurang |
 |---|---|---|---|---|
@@ -106,11 +106,11 @@ Semua 49 tabel di skema `public` kini memakai RLS, **kecuali** `schema_migrasi` 
 | Timesheet | 5 | 0 | 0 | Belum dibuat |
 | Laporan & ekspor | 6 | 85 | 5,1 | Ada dan teruji; perlu penyempurnaan dari masukan UAT |
 | Impor Excel/CSV | 5 | 85 | 4,3 | Teruji dengan data sintetis; pemetaan workbook KTU asli belum diuji |
-| Beranda/dasbor | 4 | 85 | 3,4 | Berfungsi; penyempurnaan UI/UX direncanakan |
+| Beranda/dasbor | 4 | 95 | 3,8 | KPI per peran, antrean kerja, Arahan Manajemen, tren, ringkasan per bidang; diuji 7 peran × desktop/HP (9 Des). Sisa: indikator stok menipis menunggu Q-INV-4 |
 | Jejak audit | 2 | 80 | 1,6 | Belum rantai hash (R2) |
 | Notifikasi | 3 | 0 | 0 | Belum dibuat |
 | Lampiran dokumen pendukung | 2 | 0 | 0 | Belum dibuat |
-| **Jumlah** | **100** | | **≈ 77** | |
+| **Jumlah** | **100** | | **≈ 78** | |
 
 Penyelesaian pengembangan belum termasuk pekerjaan yang mungkin muncul dari keputusan KTU yang masih menunggu (R4). Sebagian keputusan bisa mengubah alur, sehingga angka ini bisa **turun** setelah keputusan diterima.
 
@@ -127,20 +127,20 @@ Penyelesaian pengembangan belum termasuk pekerjaan yang mungkin muncul dari kepu
 | Akun penguji per peran | 5 | 50 | 2,5 | Akun `*.demo` per peran ada; belum akun penguji bernama |
 | **Jumlah** | **100** | | **≈ 54** | |
 
-### 3.4 Kesiapan produksi: ≈ 32%
+### 3.4 Kesiapan produksi: ≈ 36%
 
 | Kriteria | Bobot | Skor | Kontribusi | Keadaan |
 |---|---|---|---|---|
-| Kelengkapan fungsi (dari §3.2) | 20 | 77 | 15,4 | |
+| Kelengkapan fungsi (dari §3.2) | 20 | 78 | 15,6 | |
 | Keputusan bisnis KTU diselesaikan (R4, R5) | 15 | 20 | 3,0 | Sebagian kecil; Q-INC belum |
-| Kontrol keamanan aplikasi & database | 15 | 80 | 12,0 | R1 ditutup; R2 terbuka; R3 sebagian |
+| Kontrol keamanan aplikasi & database | 15 | 82 | 12,3 | R1 ditutup; migrasi 018 (tanpa akses PUBLIC/anon); R2 terbuka; R3 sebagian |
 | Uji keamanan independen (penetrasi) | 5 | 0 | 0 | Belum |
-| Infrastruktur: hosting & database privat, HTTPS, manajemen rahasia, staging | 15 | 0 | 0 | Belum ada (butuh persetujuan terpisah) |
+| Infrastruktur: hosting & database privat, HTTPS, manajemen rahasia, staging | 15 | 20 | 3,0 | Persiapan Vercel+Supabase selesai & tervalidasi di simulasi lokal PG 17; **belum ada infrastruktur nyata** |
 | Backup terenkripsi & uji pemulihan | 10 | 0 | 0 | Belum ada |
 | Pemantauan, peringatan, prosedur insiden | 5 | 0 | 0 | Belum ada |
 | Migrasi data KTU asli & rekonsiliasi | 10 | 20 | 2,0 | Alat impor ada dan teruji sintetis; data asli belum diimpor (belum diotorisasi) |
 | UAT selesai, persetujuan KTU, pelatihan | 5 | 0 | 0 | Belum |
-| **Jumlah** | **100** | | **≈ 32** | |
+| **Jumlah** | **100** | | **≈ 36** | |
 
 ---
 
@@ -215,3 +215,11 @@ Tanda: **[UAT]** = wajib sebelum UAT formal oleh pengguna KTU; **[PROD]** = waji
 - B10 (bocor identitas vendor di daftar penawaran) diperbaiki + uji regresi.
 - Verifikasi: tsc, ESLint bersih; vitest 18 berkas / 218 uji lulus; `next build` sukses; `regresi-ui` 7 peran × desktop/HP: 0 temuan; konsistensi, rls-detail-ui, probe-http, probe-prod, probe-csrf lulus.
 - Belum: `po-rls-ui` tidak dijalankan ulang di putaran ini (butuh `PO_ID`); skrip alur yang mengubah data tidak dijalankan ulang; halaman detail/formulir tidak ditata ulang.
+
+## Pembaruan 9 Des 2026 — persiapan staging Vercel + Supabase
+
+- Kesiapan produksi ≈ 32% → **≈ 36%**: infrastruktur 0 → 20 (persiapan & validasi simulasi, belum ada infrastruktur
+  nyata); keamanan 80 → 82 (migrasi 018). Backup & uji pemulihan tetap 0 (TIDAK DIUJI).
+- Penyelesaian pengembangan & UAT tidak berubah oleh putaran ini (tidak ada fitur bisnis baru).
+- Rincian: `docs/STAGING_VERCEL_SUPABASE.md`, `docs/STATUS_IMPLEMENTASI.md` §8.
+

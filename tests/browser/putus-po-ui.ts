@@ -1,12 +1,12 @@
 // Persetujuan PO lewat browser setelah maker-checker ditegakkan database (migrasi 017).
 import { chromium } from "@playwright/test";
 import { Client } from "pg";
-import { masuk, ENV } from "../e2e/bantu";
+import { masuk, dbUji, UJI_URL } from "../e2e/bantu";
 const hasil: string[] = [];
 const cek = (n: string, ok: boolean, info = "") => hasil.push(`${ok ? "LULUS" : "GAGAL"} ${n} ${info}`);
 (async () => {
   const id = process.env.PO_ID!;
-  const db = new Client({ host: "127.0.0.1", port: Number(ENV.PG_PORT), user: "ktu_owner", password: ENV.KTU_OWNER_PASSWORD, database: "ktu_oms" });
+  const db = new Client(dbUji("ktu_owner"));
   await db.connect();
   const status = async () => (await db.query("SELECT status FROM po WHERE id = $1", [id])).rows[0].status;
   // Tanpa PO berstatus DIAJUKAN, skrip ini tidak bisa menguji maker-checker: berhenti sebagai TIDAK DIUJI (kode 2), bukan lulus.
@@ -16,13 +16,13 @@ const cek = (n: string, ok: boolean, info = "") => hasil.push(`${ok ? "LULUS" : 
   }
   cek("PO contoh masih menunggu persetujuan", (await status()) === "DIAJUKAN");
   const b = await chromium.launch();
-  const buka = async (login: string, hp = false) => { const p = await (await b.newContext({ baseURL: "http://127.0.0.1:3000", viewport: hp ? { width: 390, height: 844 } : { width: 1366, height: 800 }, isMobile: hp })).newPage(); p.on("dialog", (d) => d.accept()); await masuk(p, login); return p; };
+  const buka = async (login: string, hp = false) => { const p = await (await b.newContext({ baseURL: UJI_URL, viewport: hp ? { width: 390, height: 844 } : { width: 1366, height: 800 }, isMobile: hp })).newPage(); p.on("dialog", (d) => d.accept()); await masuk(p, login); return p; };
   const beli = await buka("beli.demo");
   await beli.goto(`/pembelian/po/${id}`);
   cek("Pembuat PO (Purchasing) tidak mendapat tombol setujui", (await beli.getByRole("button", { name: /Setujui/ }).count()) === 0);
   // Maker-checker di lapis database (bukan hanya tombol tersembunyi): pembuat PO mencoba memutus revisinya sendiri
   // langsung lewat SQL sebagai ktu_app dengan identitasnya. Selalu di-ROLLBACK, jadi tidak mengubah data walau lolos.
-  const app = new Client({ host: "127.0.0.1", port: Number(ENV.PG_PORT), user: "ktu_app", password: ENV.KTU_APP_PASSWORD, database: "ktu_oms" });
+  const app = new Client(dbUji("ktu_app"));
   await app.connect();
   const pembuat = (await db.query("SELECT p.dibuat_oleh AS id, u.login_id FROM po p JOIN pengguna u ON u.id = p.dibuat_oleh WHERE p.id = $1", [id])).rows[0];
   const cobaPutus = async (uid: string) => {

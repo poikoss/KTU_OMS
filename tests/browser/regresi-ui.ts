@@ -1,7 +1,7 @@
 import { chromium, type Browser, type BrowserContext } from "@playwright/test";
-import { masuk, ENV } from "../e2e/bantu";
+import { masuk, ENV, UJI_URL } from "../e2e/bantu";
 
-const BASE = "http://127.0.0.1:3000";
+const BASE = UJI_URL;
 const RUTE = ["/", "/persetujuan", "/stok", "/stok/masuk", "/stok/keluar", "/stok/riwayat", "/stok/koreksi", "/stok/koreksi/baru",
   "/surat-jalan", "/surat-jalan/baru", "/pembelian/pr", "/pembelian/pr/baru", "/pembelian/po", "/pembelian/po/baru", "/pembelian/penawaran",
   "/pembelian/vendor", "/karyawan", "/karyawan/baru", "/data-induk", "/data-induk/barang", "/data-induk/barang/baru", "/data-induk/site",

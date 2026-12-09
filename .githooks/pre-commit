@@ -29,17 +29,19 @@ IFS=$IFS_LAMA
 tambah=$(git diff --cached -U0 --diff-filter=ACMR | grep '^+' | grep -v '^+++')
 printf '%s\n' "$tambah" | grep -qE -- '-----BEGIN [A-Z ]*PRIVATE KEY-----' && tolak "kunci privat di isi berkas"
 printf '%s\n' "$tambah" | grep -qE 'postgres(ql)?://[^:/@ ]+:[^@ $]{6,}@' && tolak "URL database berisi password"
-printf '%s\n' "$tambah" | grep -qE '(PG_SUPERUSER_PASSWORD|KTU_OWNER_PASSWORD|KTU_APP_PASSWORD|MFA_ENC_KEY|DEMO_PASSWORD|DATABASE_URL)=[^[:space:]$]' && tolak "nilai variabel rahasia"
+printf '%s\n' "$tambah" | grep -qE '(PG_SUPERUSER_PASSWORD|KTU_OWNER_PASSWORD|KTU_APP_PASSWORD|MFA_ENC_KEY|DEMO_PASSWORD|DATABASE_URL|STAGING_ADMIN_URL|STAGING_GERBANG_PASSWORD|STAGING_GERBANG_SHA256|DATABASE_SSL_CA)=[^[:space:]$]' && tolak "nilai variabel rahasia"
 
 # Nilai nyata dari .env.local (>= 8 karakter) tidak boleh muncul di berkas mana pun. Nilainya tidak ditampilkan.
-if [ -f .env.local ]; then
+# Berlaku juga untuk berkas env staging (.env.staging.local).
+for envf in .env.local .env.staging.local; do
+  [ -f "$envf" ] || continue
   # Loop berjalan di subshell; "exit 1" hanya bila ada nilai yang cocok. Tanpa kecocokan, status loop 0.
-  if ! sed -n 's/^[A-Z0-9_]*=\(.\{8,\}\)$/\1/p' .env.local | while IFS= read -r v; do
+  if ! sed -n 's/^[A-Z0-9_]*=\(.\{8,\}\)$/\1/p' "$envf" | while IFS= read -r v; do
     if printf '%s\n' "$tambah" | grep -qF -- "$v"; then exit 1; fi
   done; then
-    tolak "nilai dari .env.local ditemukan di perubahan (tidak ditampilkan)"
+    tolak "nilai dari $envf ditemukan di perubahan (tidak ditampilkan)"
   fi
-fi
+done
 
 [ "$gagal" -eq 0 ] || { echo "Commit dibatalkan. Keluarkan berkas di atas dari stage (git restore --staged <berkas>)." >&2; exit 1; }
 exit 0

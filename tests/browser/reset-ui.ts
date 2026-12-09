@@ -1,9 +1,9 @@
 import { chromium, type Page } from "@playwright/test";
 import { Client } from "pg";
-import { masuk, ENV } from "../e2e/bantu";
+import { masuk, dbUji, UJI_URL } from "../e2e/bantu";
 
-const BASE = "http://127.0.0.1:3000";
-const db = new Client({ host: "127.0.0.1", port: Number(ENV.PG_PORT), user: "ktu_owner", password: ENV.KTU_OWNER_PASSWORD, database: "ktu_oms" });
+const BASE = UJI_URL;
+const db = new Client(dbUji("ktu_owner"));
 const hasil: string[] = [];
 const cek = (n: string, ok: boolean, info = "") => hasil.push(`${ok ? "LULUS" : "GAGAL"} ${n} ${info}`);
 const alertTeks = async (p: Page) => (await p.locator('[role="alert"]').allInnerTexts()).join(" | ").trim();

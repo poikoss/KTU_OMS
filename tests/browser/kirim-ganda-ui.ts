@@ -1,9 +1,9 @@
 import { chromium } from "@playwright/test";
 import { Client } from "pg";
-import { masuk, ENV } from "../e2e/bantu";
+import { masuk, dbUji, UJI_URL } from "../e2e/bantu";
 
-const BASE = "http://127.0.0.1:3000";
-const db = new Client({ host: "127.0.0.1", port: Number(ENV.PG_PORT), user: "ktu_owner", password: ENV.KTU_OWNER_PASSWORD, database: "ktu_oms" });
+const BASE = UJI_URL;
+const db = new Client(dbUji("ktu_owner"));
 const hitung = async (tag: string) => Number((await db.query("SELECT count(*) AS n FROM stok_mutasi WHERE no_dokumen = $1", [tag])).rows[0].n);
 const hasil: string[] = [];
 const cek = (nama: string, ok: boolean, info = "") => hasil.push(`${ok ? "LULUS" : "GAGAL"} ${nama} ${info}`);
@@ -58,6 +58,13 @@ async function isiMasuk(p: import("@playwright/test").Page, tag: string) {
   const p = await ctx.newPage();
   await masuk(p, "admin.demo");
   const sat = (await db.query("SELECT id, nama FROM satuan WHERE kode LIKE 'UIA%' ORDER BY kode LIMIT 1")).rows[0];
+  if (!sat) {
+    // Satuan uji 'UIA*' berasal dari uji impor di database pengembangan; tidak ada di seed bersih.
+    hasil.push("TIDAK DIUJI (d) simpan ganda Admin — data satuan uji 'UIA*' tidak ada di database ini");
+    await b.close(); await db.end();
+    console.log(hasil.join("\n"));
+    process.exit(hasil.some((h) => h.startsWith("GAGAL")) ? 1 : 2);
+  }
   for (const n of [1, 2]) {
     await p.goto(`/data-induk/satuan/${sat.id}`);
     const namaBaru = `Satuan uji impor ${n}`;

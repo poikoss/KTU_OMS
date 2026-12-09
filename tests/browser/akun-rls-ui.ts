@@ -1,10 +1,10 @@
 // Alur akun lewat browser setelah RLS akun/sesi (migrasi 015): buat akun, salah password, password sementara,
 // ganti password wajib, keluar (cookie lama mati), aktivasi MFA Manajemen (sesi "lolos MFA" baru).
 import { chromium, type Page } from "@playwright/test";
-import { masuk, kodeMfa } from "../e2e/bantu";
+import { masuk, kodeMfa, UJI_URL } from "../e2e/bantu";
 const hasil: string[] = [];
 const cek = (n: string, ok: boolean, info = "") => hasil.push(`${ok ? "LULUS" : "GAGAL"} ${n} ${info}`);
-const BASE = "http://127.0.0.1:3000";
+const BASE = UJI_URL;
 (async () => {
   const b = await chromium.launch();
   const baru = async (hp = false) => (await b.newContext({ baseURL: BASE, viewport: hp ? { width: 390, height: 844 } : { width: 1366, height: 800 }, isMobile: hp })).newPage();

@@ -1,14 +1,14 @@
 import { chromium } from "@playwright/test";
 import { Client } from "pg";
-import { masuk, ENV } from "../e2e/bantu";
-const db = new Client({ host: "127.0.0.1", port: Number(ENV.PG_PORT), user: "ktu_owner", password: ENV.KTU_OWNER_PASSWORD, database: "ktu_oms" });
+import { masuk, dbUji, UJI_URL } from "../e2e/bantu";
+const db = new Client(dbUji("ktu_owner"));
 const hasil: string[] = [];
 const cek = (n: string, ok: boolean, info = "") => hasil.push(`${ok ? "LULUS" : "GAGAL"} ${n} ${info}`);
 (async () => {
   await db.connect();
   const b = await chromium.launch();
   for (const [vp, uk] of [["desktop", { width: 1366, height: 800 }], ["hp", { width: 390, height: 844 }]] as const) {
-    const p = await (await b.newContext({ baseURL: "http://127.0.0.1:3000", viewport: uk, isMobile: vp === "hp" })).newPage();
+    const p = await (await b.newContext({ baseURL: UJI_URL, viewport: uk, isMobile: vp === "hp" })).newPage();
     p.on("dialog", (d) => d.accept());
     await masuk(p, "timekeeper.demo");
     await p.goto("/insentif");
@@ -42,7 +42,7 @@ const cek = (n: string, ok: boolean, info = "") => hasil.push(`${ok ? "LULUS" : 
     await p.context().close();
   }
   // saringan tanggal tidak sah tidak menyebabkan galat halaman
-  const p = await (await b.newContext({ baseURL: "http://127.0.0.1:3000" })).newPage();
+  const p = await (await b.newContext({ baseURL: UJI_URL })).newPage();
   await masuk(p, "timekeeper.demo");
   const r = await p.goto("/insentif?dari=xx&sampai=2020-01-01");
   cek("saringan tidak sah → pemberitahuan, bukan galat", (r?.status() ?? 0) < 400 && await p.getByText(/tidak dikenali/).isVisible());

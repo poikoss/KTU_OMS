@@ -1,11 +1,13 @@
 // Menjalankan migration SQL secara berurutan sebagai pemilik skema (ktu_owner).
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { Client } from "pg";
+import { Client, type ClientConfig } from "pg";
 import { ROOT, dbUrl, loadEnv } from "./env";
 
-export async function migrate(database?: string, log = console.log) {
-  const client = new Client({ connectionString: process.env.DATABASE_OWNER_URL && !database ? process.env.DATABASE_OWNER_URL : dbUrl("owner", database) });
+/** database: nama database lokal; atau ClientConfig lengkap (mis. staging dengan TLS terverifikasi). */
+export async function migrate(database?: string | ClientConfig, log = console.log) {
+  const client = new Client(typeof database === "object" ? database
+    : { connectionString: process.env.DATABASE_OWNER_URL && !database ? process.env.DATABASE_OWNER_URL : dbUrl("owner", database) });
   await client.connect();
   try {
     await client.query(`CREATE TABLE IF NOT EXISTS schema_migrasi (nama text PRIMARY KEY, dijalankan_pada timestamptz NOT NULL DEFAULT now())`);

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { wajibMasuk } from "@/lib/auth";
 import { DAFTAR_JENIS, JENIS_IMPOR, jenisSah } from "@/lib/impor/jenis";
 import { ATURAN_UMUM } from "@/lib/impor/templat";
+import { MAKS_UKURAN } from "@/lib/impor/berkas";
 import { aksiUnggahImpor } from "@/app/aksi/impor";
 import { FormAksi, Isian, TombolKirim } from "@/components/form";
 import { JudulHalaman, Kartu, Tertunda, cx, kelasTombol } from "@/components/ui";
@@ -35,7 +36,7 @@ export default async function UnggahImpor({ searchParams }: { searchParams: Prom
               <FormAksi aksi={aksiUnggahImpor} className="space-y-5">
                 <input type="hidden" name="jenis" value={jenis} />
                 <Isian label="Berkas .xlsx atau .csv" name="berkas" type="file" wajib accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
-                  petunjuk="Maks 5 MB dan 5.000 baris. Berkas bermakro, berpassword, atau .xls lama ditolak." />
+                  petunjuk={`Maks ${MAKS_UKURAN / 1024 / 1024} MB dan 5.000 baris. Berkas bermakro, berpassword, atau .xls lama ditolak.`} />
                 <TombolKirim><i className="ri-upload-2-line" aria-hidden />Unggah & periksa</TombolKirim>
               </FormAksi>
             </div>

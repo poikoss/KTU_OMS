@@ -25,6 +25,8 @@ NODE_PATH=node_modules npx tsx tests/browser/<skrip>.ts
 | `buat-po-ui.ts` | Menyiapkan PO sintetis DIAJUKAN (Purchasing) lalu mencetak `PO_ID` untuk `putus-po-ui` | Ya: satu PO contoh |
 | `jaga-ui.ts` | Peringatan perubahan belum disimpan muncul hanya bila isian diubah (3 formulir, dengan kontrol) | Tidak |
 | `persetujuan-ui.ts` | Saringan jenis (`?status=`) | `probe-http.ts` | pencarian antrean Persetujuan, dengan kasus cocok/tidak cocok (keluar 2 = TIDAK DIUJI bila antrean kosong) | Tidak |
+| `gerbang-ui.ts` | Gerbang staging: penolakan tanpa/salah kredensial, bypass prefetch/RSC, login+MFA di belakang gerbang (butuh `KTU_UJI_ENV_FILE`, `KTU_UJI_URL`) | Tidak |
+| `prefetch-api-ui.ts` | Tidak ada prefetch router ke `/api` (build produksi; di dev TIDAK DIUJI) | Tidak |
 | `beranda-ui.ts` | Beranda per peran: kartu sesuai izin; Rit bulan ini (Beranda) = Total rit (Insentif); tanpa rupiah; label aktivitas | Tidak |
 | `probe-http.ts` | Header keamanan (server dev) | Tidak |
 | `probe-prod.ts`, `probe-csrf.ts` | Header & CSRF pada build produksi lokal (`BASE=`, bawaan port 3100) | Tidak (CSRF harus ditolak) |

@@ -1,13 +1,13 @@
 import { chromium } from "@playwright/test";
 import { Client } from "pg";
-import { masuk, ENV } from "../e2e/bantu";
-const db = new Client({ host: "127.0.0.1", port: Number(ENV.PG_PORT), user: "ktu_owner", password: ENV.KTU_OWNER_PASSWORD, database: "ktu_oms" });
+import { masuk, dbUji, UJI_URL } from "../e2e/bantu";
+const db = new Client(dbUji("ktu_owner"));
 const hasil: string[] = [];
 const cek = (n: string, ok: boolean, info = "") => hasil.push(`${ok ? "LULUS" : "GAGAL"} ${n} ${info}`);
 (async () => {
   await db.connect();
   const b = await chromium.launch();
-  const p = await (await b.newContext({ baseURL: "http://127.0.0.1:3000" })).newPage();
+  const p = await (await b.newContext({ baseURL: UJI_URL })).newPage();
   p.on("dialog", (d) => d.accept());
   await masuk(p, "admin.demo");
   const sisa = (await db.query("SELECT id FROM impor_batch WHERE nama_file = 'satuan-uji.csv' AND status = 'TERVALIDASI'")).rows[0];

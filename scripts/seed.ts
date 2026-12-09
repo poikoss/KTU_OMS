@@ -1,6 +1,6 @@
 // Mengisi DATA SINTETIS untuk pengembangan dan uji. Tidak ada data asli KTU/IKN.
 // Semua nama orang, vendor, site, dan nomor sengaja berlabel "Contoh"/"DEMO".
-import { Client } from "pg";
+import { Client, type ClientConfig } from "pg";
 import { hash } from "@node-rs/argon2";
 import { Secret } from "otpauth";
 import { enkripsi } from "../src/lib/kripto";
@@ -14,9 +14,11 @@ export const ARAHAN_AWAL =
   "Hindari alur kerja yang rumit dan tombol yang berlebihan. Kerahasiaan data sangat penting karena kebocoran data perusahaan bisa berakibat serius.";
 
 /** Mengembalikan false bila database sudah berisi pengguna (seed dilewati). */
-export async function seed(ownerUrl: string, password = process.env.DEMO_PASSWORD): Promise<boolean> {
+export async function seed(owner: string | ClientConfig, password = process.env.DEMO_PASSWORD): Promise<boolean> {
+  // Data sintetis tidak pernah boleh masuk ke production.
+  if (process.env.KTU_LINGKUNGAN === "production") throw new Error("Seed data sintetis ditolak di lingkungan production.");
   if (!password) throw new Error("DEMO_PASSWORD belum diatur");
-  const db = new Client({ connectionString: ownerUrl });
+  const db = new Client(typeof owner === "string" ? { connectionString: owner } : owner);
   await db.connect();
   try {
     if ((await db.query("SELECT count(*)::int AS n FROM pengguna")).rows[0].n > 0) return false;

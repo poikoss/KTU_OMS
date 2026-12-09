@@ -1,16 +1,16 @@
 import { chromium, type Page } from "@playwright/test";
 import { Client } from "pg";
-import { masuk, ENV } from "../e2e/bantu";
+import { masuk, dbUji, UJI_URL } from "../e2e/bantu";
 const hasil: string[] = [];
 const cek = (n: string, ok: boolean, info = "") => hasil.push(`${ok ? "LULUS" : "GAGAL"} ${n} ${info}`);
 const meluber = (p: Page) => p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 (async () => {
-  const db = new Client({ host: "127.0.0.1", port: Number(ENV.PG_PORT), user: "ktu_owner", password: ENV.KTU_OWNER_PASSWORD, database: "ktu_oms" });
+  const db = new Client(dbUji("ktu_owner"));
   await db.connect();
   const setelanAwal = (await db.query("SELECT nilai, status FROM pengaturan WHERE kunci = 'koreksi_ritase_periode'")).rows[0];
   const b = await chromium.launch();
   const halaman = async (login: string, hp: boolean) => {
-    const p = await (await b.newContext({ baseURL: "http://127.0.0.1:3000", viewport: hp ? { width: 390, height: 844 } : { width: 1366, height: 800 }, isMobile: hp })).newPage();
+    const p = await (await b.newContext({ baseURL: UJI_URL, viewport: hp ? { width: 390, height: 844 } : { width: 1366, height: 800 }, isMobile: hp })).newPage();
     p.on("dialog", (d) => d.accept());
     await masuk(p, login);
     return p;

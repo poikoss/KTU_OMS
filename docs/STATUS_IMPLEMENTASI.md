@@ -1,6 +1,6 @@
 # Status Implementasi KTU-OMS
 
-Diperbarui: 9 Desember 2026, setelah regresi penuh dan penutupan R1 (RLS seluruh tabel; migrasi 014–017).
+Diperbarui: 9 Desember 2026, setelah regresi penuh, penutupan R1 (migrasi 014–017), dan **persiapan staging Vercel + Supabase** (migrasi 018; lihat §8 dan `docs/STAGING_VERCEL_SUPABASE.md`).
 Lingkungan: **development lokal saja** (PostgreSQL lokal `ktu_oms`, database uji `ktu_oms_test`, data sintetis).
 Dokumen ini tidak memuat data perusahaan. Status di sini **bukan** pernyataan siap produksi.
 
@@ -14,10 +14,11 @@ Acuan: `~/Documents/KTU/PROJECT_SPEC.md`, `SYSTEM_ARCHITECTURE.md` (Revisi 3), `
 
 | Pemeriksaan | Hasil |
 |---|---|
-| Unit + integrasi (`npx vitest run`) | **214/214 lulus**, 17 berkas. Termasuk `tests/integrasi/rls-r1.test.ts` (22 uji) dan 8 uji di `regresi-penuh.test.ts`: akses langsung lewat SQL sebagai `ktu_app` per peran, tanpa identitas, dan percobaan menaikkan hak |
+| Unit + integrasi (`npx vitest run`) | **230/230 lulus**, 21 berkas (putaran staging: + gerbang staging, opsi koneksi DB, migrasi 018 di `rls-r1.test.ts`, ringkasan insentif Beranda, label aktivitas). Termasuk `rls-r1.test.ts` dan `regresi-penuh.test.ts` |
 | TypeScript (`npx tsc --noEmit`) | Bersih |
 | ESLint (`npx eslint .`) | Bersih |
 | Build produksi (`npx next build`) | Berhasil, 47 halaman |
+| Staging (simulasi Supabase PG 17, build produksi) | `staging:verifikasi` 18 LULUS / 0 GAGAL / 1 TIDAK DIUJI (TLS); gerbang 12/12; maker-checker 8/8; regresi-ui 0 temuan; probe-prod/csrf/http LULUS. Rincian §8 |
 | Regresi browser per peran (7 akun demo × 35 rute × desktop & HP), diulang setelah migrasi 017 | 0 temuan: menu = akses server, tanpa galat konsol, tanpa meluber, tanpa id ganda/label yatim |
 | Skrip alur browser (koreksi ritase, periode, batas koreksi, reset formulir, kirim ganda, insentif; PO per peran; **akun**: buat akun, salah password, ganti password wajib, keluar + cookie lama mati, aktivasi MFA Manajemen; **persetujuan PO** oleh penyetuju setelah maker-checker database) | Semua lulus (hasil per skrip di §7) |
 | Probe HTTP (dev & build produksi lokal) | Tanpa sesi → dialihkan/401; sesi palsu ditolak; API ekspor/impor menolak tanpa izin (403); header keamanan lengkap; produksi: CSP tanpa `unsafe-eval`, HSTS, cookie `Secure`+`HttpOnly`+`SameSite=Lax` |
@@ -87,6 +88,8 @@ Riwayat perbaikan sebelumnya (8–9 Des): kunci advisory pada pembalikan & retur
 | R4 | Keputusan KTU pending yang memengaruhi perilaku: Q-INC (tarif, rumus, identitas driver, batas koreksi, kunci periode), Q-INV-3, Q-INV-4, Q-PO-1, Q-PO-3, Q-PO-5, Q-DIST-1/2/3, Q-EMP-1/3, Q-ROLE-1/2, Q-SEC-3 | Tinggi (bisnis) | Diisi lewat Pengaturan / penugasan setelah KTU memutuskan; tidak diisi asumsi |
 | R5 | Aturan yang ditetapkan tim pengembang dan perlu konfirmasi KTU: periode insentif tidak boleh tumpang tindih; penutupan diajukan setelah periode berakhir; penutupan ditahan selama ada koreksi menunggu | Rendah | Konfirmasi KTU |
 | R7 | **Selesai (9 Des).** Repo git lokal di folder proyek, branch `main`, **tanpa remote**. Commit pertama `ddc22e4` "chore: initialize KTU-OMS repository" (227 berkas, identitas lokal `KTU OMS Development`), dibuat lewat hook tanpa `--no-verify`. HEAD diperiksa: tanpa `.env.local`, data database, dump, workbook, atau kunci; logo identik dengan asli. Hook `.githooks/pre-commit` lulus 12/12 kasus uji (bug salah-tolak saat `.env.local` ada tanpa kebocoran ditemukan saat commit pertama dan diperbaiki tanpa melonggarkan aturan) | Rendah | Remote privat (bila nanti diizinkan) & cadangan repo di luar mesin ini belum ada |
+| R8 | Halaman internal tidak memakai `loading.tsx`: di Next 16 batas Suspense membuat `notFound()` menjawab HTTP 200 (soft-404). Diganti penanda memuat pada tautan menu (`useLinkStatus`); tombol/tautan lain belum punya penanda memuat sendiri | Rendah (UX) | Bila kelak dibutuhkan kerangka memuat: pasang `<Suspense>` di dalam halaman setelah pemeriksaan keberadaan data, bukan di tingkat segmen |
+| R9 | Peringatan perubahan belum disimpan hanya menjaga tutup/muat ulang tab (`beforeunload`). Pindah halaman lewat menu aplikasi (navigasi klien) **tidak** diperingatkan | Rendah (UX) | Penjaga navigasi klien bila UAT memintanya |
 | R6 | Satu kali timeout pada regresi browser saat server dev mengompilasi ulang (lulus pada percobaan ulang) | Rendah | Pantau; jalankan regresi pada build produksi di staging |
 
 
@@ -123,7 +126,7 @@ Urutan prioritas lengkap (P0–P3, dipisah UAT vs produksi) ada di `docs/PROJECT
 
 ## 6. Data uji di database development
 
-Semua sintetis dan tidak dihapus: akun `*.demo`, barang/stok `UJI-*` & `SA-CONTOH/*`, ritase & koreksi `UJI-KOR-*`/`UJI-PER-*`, periode satu hari `UJI-P-*` (sebagian ditutup), batch impor uji, data reset formulir `UJI-RESET-*`, satu PO contoh (Purchasing → Gudang Pusat, `Vendor Contoh Sejahtera`; sejak uji persetujuan 9 Des berstatus **Terbit**, disetujui `manajemen.demo`), akun uji `uji.rlsui*` (3 Karyawan, dua di antaranya dari percobaan skrip yang terhenti di tengah) dan `uji.rlsmgr*` (1 Manajemen dengan MFA aktif), percobaan login gagal dari skrip akun. Pengaturan pending di development tetap bernilai awal (Sementara).
+Semua sintetis dan tidak dihapus: akun `*.demo`, barang/stok `UJI-*` & `SA-CONTOH/*`, ritase & koreksi `UJI-KOR-*`/`UJI-PER-*`, periode satu hari `UJI-P-*` (sebagian ditutup), batch impor uji, data reset formulir `UJI-RESET-*`, satu PO contoh (Purchasing → Gudang Pusat, `Vendor Contoh Sejahtera`; sejak uji persetujuan 9 Des berstatus **Terbit**, disetujui `manajemen.demo`), PO kedua `PO-2026-00002` (dibuat `beli.demo` lewat `buat-po-ui.ts` pada 9 Des malam, disetujui `manajemen.demo` lewat `putus-po-ui.ts`; berstatus **Terbit**), akun uji `uji.rlsui*` (3 Karyawan, dua di antaranya dari percobaan skrip yang terhenti di tengah) dan `uji.rlsmgr*` (1 Manajemen dengan MFA aktif), percobaan login gagal dari skrip akun. Pengaturan pending di development tetap bernilai awal (Sementara).
 
 ---
 
@@ -144,3 +147,45 @@ Semua sintetis dan tidak dihapus: akun `*.demo`, barang/stok `UJI-*` & `SA-CONTO
 | Katalog database | Semua tabel publik ber-RLS kecuali `schema_migrasi` (tanpa hak `ktu_app`); semua fungsi SECURITY DEFINER tanpa hak PUBLIC dan `search_path = public, pg_temp` |
 
 Skrip browser kini ada di `tests/browser/` (lihat README di sana). Skrip membaca kredensial dari `.env.local` saat dijalankan; tidak ada kredensial di berkasnya.
+
+---
+
+## 8. Persiapan staging Vercel + Supabase (9 Des 2026)
+
+Belum ada infrastruktur eksternal yang dibuat. Rincian arsitektur, variabel lingkungan, hambatan Vercel, langkah manual
+pemilik proyek, dan hasil uji lengkap: **`docs/STAGING_VERCEL_SUPABASE.md`**.
+
+Perubahan:
+- Migrasi **018** `pengerasan_hosting`: cabut EXECUTE PUBLIC dari semua fungsi aplikasi (sebelumnya 11 fungsi non-DEFINER
+  masih terbuka untuk PUBLIC → di Supabase berarti peran `anon`/`authenticated`), beri ke `ktu_app` saja; hak bawaan
+  baru tertutup; RLS di `schema_migrasi`. Hak `ktu_app` tidak berubah (dibuktikan paritas RLS & sidik hak).
+- `src/lib/db.ts`: `DATABASE_POOL_MAX`, `DATABASE_SSL_CA` (TLS terverifikasi, tanpa opsi mematikan verifikasi).
+- Gerbang staging (`src/lib/gerbang.ts`, `src/proxy.ts`): HTTP Basic gagal-tertutup bila `KTU_LINGKUNGAN=staging`,
+  `X-Robots-Tag: noindex`; matcher proxy tidak lagi mengecualikan prefetch (header prefetch bisa dipalsukan).
+- Batas unggah impor 5 → **4 MB** (batas badan permintaan Vercel 4,5 MB).
+- Seed sintetis ditolak bila `KTU_LINGKUNGAN=production`.
+- Skrip `scripts/staging/*`, `vercel.json` (region sin1), `engines.node` 24.x; hook pre-commit juga memeriksa nilai
+  `.env.staging.local`.
+- Uji browser dapat diarahkan ke target lain (`KTU_UJI_ENV_FILE`, `KTU_UJI_URL`); uji baru `gerbang-ui.ts`, `prefetch-api-ui.ts`.
+
+Bug yang ditemukan & diperbaiki:
+- **B-PREFETCH** — tombol CSV `/stok` memakai `<Link>`; di build produksi `/api/ekspor/stok` di-prefetch dan menggantung
+  (regresi-ui timeout `networkidle`). Diperbaiki ke `<a download>`; uji `prefetch-api-ui.ts`.
+- **B-PERSETUJUAN** (putaran sebelumnya, commit `0fcb93c`) — tab status mengirim `?status=` tetapi halaman membaca `?jenis=`.
+
+Perubahan ekspektasi uji (dicatat sesuai aturan, bukan untuk meloloskan):
+- `rls-r1.test.ts`: "satu-satunya tabel tanpa RLS = schema_migrasi" → "tidak ada tabel tanpa RLS" (018 sengaja
+  menyalakannya; aturan menjadi lebih ketat) + uji baru "tidak ada fungsi aplikasi untuk PUBLIC".
+- `impor-berkas.test.ts`: batas 5 MB → 4 MB (keputusan batas platform, bukan penyesuaian hasil).
+- `po-rls-ui.ts`: nama vendor dibaca dari database, bukan nama tetap — sebelumnya cek "Gudang tidak melihat vendor"
+  bisa lulus tanpa arti di database lain. `kirim-ganda-ui.ts`/`po-rls-ui.ts`: prasyarat data tak ada → TIDAK DIUJI (bukan crash).
+
+TIDAK DIUJI / terbuka:
+- TLS ke Supabase, user Supavisor `ktu_app.<ref>`, latensi region — hanya di Supabase asli.
+- Backup/restore `pg_dump` lokal — alat tidak tersedia di mesin ini; restore Supabase = langkah manual.
+- `bersih-ui.ts` (dibatasi 1×/jam), tampilan `error.tsx` di browser.
+- Gagal-tertutup gerbang (503) hanya di unit test (menjalankan server kedua di latar ditolak izin sesi).
+
+Dev: akun `admin.lokal` (Admin, wajib ganti password + MFA) dibuat lewat layanan resmi untuk pemilik proyek — **hanya
+di database lokal**, tidak ikut ke staging (staging hanya berisi seed `*.demo`).
+
