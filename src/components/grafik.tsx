@@ -74,7 +74,7 @@ export function TabelData({ judul, kolom, baris }: { judul: string; kolom: strin
   return (
     <details className="group mt-4 border-t border-gray-100 pt-3">
       <summary className="cursor-pointer text-xs font-medium text-gray-500 hover:text-primary">Lihat tabel data</summary>
-      <div className="mt-3 overflow-x-auto">
+      <div className="relative mt-3 overflow-x-auto">
         <table className="w-full text-sm">
           <caption className="sr-only">{judul}</caption>
           <thead><tr className="border-b border-gray-200 text-left text-xs text-gray-500">{kolom.map((k, i) => <th key={k} scope="col" className={i ? "py-2 pl-3 text-right font-medium" : "py-2 font-medium"}>{k}</th>)}</tr></thead>
