@@ -1,0 +1,45 @@
+#!/bin/sh
+# Pengaman commit KTU-OMS (R7). Menolak berkas rahasia, data perusahaan, dan data database.
+# Aktif lewat: git config core.hooksPath .githooks
+# Pesan penolakan tidak pernah menampilkan nilai rahasia.
+gagal=0
+tolak() { echo "DITOLAK: $1" >&2; gagal=1; }
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -z "$staged" ] && exit 0
+
+IFS_LAMA=$IFS
+IFS='
+'
+for f in $staged; do
+  case "$f" in
+    .env.example) ;;
+    .env|.env.*|*/.env|*/.env.*) tolak "$f (berkas env/rahasia)" ;;
+    .data/*|*/.data/*) tolak "$f (data PostgreSQL lokal)" ;;
+    node_modules/*|.next/*) tolak "$f (dependensi/hasil build)" ;;
+    *.xlsx|*.xlsm|*.xls|*.csv) tolak "$f (workbook/ekspor data)" ;;
+    *.dump|*.pgdump|*.backup|*.sql.gz|*.dump.sql) tolak "$f (dump/backup database)" ;;
+    *.pem|*.key|*.p12|*.pfx|*.jks) tolak "$f (kunci/sertifikat)" ;;
+  esac
+  ukuran=$(git cat-file -s ":$f" 2>/dev/null || echo 0)
+  [ "$ukuran" -gt 5242880 ] && tolak "$f (lebih dari 5 MB; periksa apakah ini data)"
+done
+IFS=$IFS_LAMA
+
+tambah=$(git diff --cached -U0 --diff-filter=ACMR | grep '^+' | grep -v '^+++')
+printf '%s\n' "$tambah" | grep -qE -- '-----BEGIN [A-Z ]*PRIVATE KEY-----' && tolak "kunci privat di isi berkas"
+printf '%s\n' "$tambah" | grep -qE 'postgres(ql)?://[^:/@ ]+:[^@ $]{6,}@' && tolak "URL database berisi password"
+printf '%s\n' "$tambah" | grep -qE '(PG_SUPERUSER_PASSWORD|KTU_OWNER_PASSWORD|KTU_APP_PASSWORD|MFA_ENC_KEY|DEMO_PASSWORD|DATABASE_URL)=[^[:space:]$]' && tolak "nilai variabel rahasia"
+
+# Nilai nyata dari .env.local (>= 8 karakter) tidak boleh muncul di berkas mana pun. Nilainya tidak ditampilkan.
+if [ -f .env.local ]; then
+  # Loop berjalan di subshell; "exit 1" hanya bila ada nilai yang cocok. Tanpa kecocokan, status loop 0.
+  if ! sed -n 's/^[A-Z0-9_]*=\(.\{8,\}\)$/\1/p' .env.local | while IFS= read -r v; do
+    if printf '%s\n' "$tambah" | grep -qF -- "$v"; then exit 1; fi
+  done; then
+    tolak "nilai dari .env.local ditemukan di perubahan (tidak ditampilkan)"
+  fi
+fi
+
+[ "$gagal" -eq 0 ] || { echo "Commit dibatalkan. Keluarkan berkas di atas dari stage (git restore --staged <berkas>)." >&2; exit 1; }
+exit 0

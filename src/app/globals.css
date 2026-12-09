@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   KTU OMS — sistem desain
+   Arah: industrial-tech premium. Fondasi grafit/arang/hitam, aksen merah
+   resmi KTU (diambil dari logo: #AE0316). Pola dan perilaku mengadaptasi
+   Noisecore: kartu rounded-lg, tombol ikon bulat, bayangan lembut, transisi
+   warna halus, ornamen geometris (lingkaran + belah ketupat) dan gelombang suara.
+------------------------------------------------------------------- */
+@theme {
+  --color-ktu-red: #ae0316;
+  --color-ktu-red-600: #c20a1f;
+  --color-ktu-red-800: #8c0212;
+  --color-ktu-red-50: #fdf0f1;
+  --color-ktu-red-100: #f9dadd;
+
+  --color-ink-950: #0a0b0d;
+  --color-ink-900: #111316;
+  --color-ink-850: #16181c;
+  --color-ink-800: #1c1f24;
+  --color-ink-700: #272b31;
+  --color-ink-600: #383d45;
+  --color-ink-500: #5a606a;
+  --color-ink-400: #8a9099;
+  --color-ink-300: #b5bac2;
+  --color-ink-200: #d8dbe0;
+  --color-ink-100: #eaecef;
+  --color-ink-50: #f4f5f7;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+
+  /* Noisecore (index.html: tailwind.config): primary #1a1a1a, secondary #404040, font-sans bawaan.
+     Dipakai halaman internal; halaman masuk tetap memakai gaya KTU di atas. */
+  --color-primary: #1a1a1a;
+  --color-secondary: #404040;
+  --font-nc: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --radius-button: 8px;
+  --shadow-kartu: 0 1px 2px rgb(10 11 13 / 0.05), 0 1px 1px rgb(10 11 13 / 0.03);
+  --shadow-angkat: 0 12px 24px -8px rgb(10 11 13 / 0.18), 0 4px 8px -4px rgb(10 11 13 / 0.08);
+
+  --animate-masuk: masuk 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-gelombang: gelombang 1.2s ease-in-out infinite;
+  --animate-putar-lambat: putar 40s linear infinite;
+}
+
+@keyframes masuk {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes gelombang {
+  0%, 100% { transform: scaleY(0.6); }
+  50% { transform: scaleY(1.4); }
+}
+@keyframes putar { to { transform: rotate(360deg); } }
+/* Toast Noisecore: muncul dari bawah (opacity-0 translate-y-4 → normal). */
+@keyframes toast-masuk { from { opacity: 0; transform: translate(-50%, 1rem); } to { opacity: 1; transform: translate(-50%, 0); } }
+.toast { animation: toast-masuk 0.3s ease both; }
+
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--color-ink-50);
+  color: var(--color-ink-900);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+
+/* Hormati pengguna yang meminta gerak minimal. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+.angka { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--color-ktu-red); outline-offset: 2px; }
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; }
+
+/* Gelombang suara — hanya dipakai di halaman masuk (desainnya dipertahankan). */
+.gelombang { display: inline-flex; align-items: center; gap: 3px; height: 1.25rem; }
+.gelombang span { display: block; width: 3px; height: 100%; border-radius: 2px; background: currentColor; transform-origin: center; animation: var(--animate-gelombang); }
+.gelombang span:nth-child(1) { height: 35%; animation-delay: 0s; }
+.gelombang span:nth-child(2) { height: 60%; animation-delay: 0.1s; }
+.gelombang span:nth-child(3) { height: 85%; animation-delay: 0.2s; }
+.gelombang span:nth-child(4) { height: 100%; animation-delay: 0.3s; }
+.gelombang span:nth-child(5) { height: 85%; animation-delay: 0.4s; }
+.gelombang span:nth-child(6) { height: 60%; animation-delay: 0.5s; }
+.gelombang span:nth-child(7) { height: 35%; animation-delay: 0.6s; }
+
+@media print {
+  .tanpa-cetak { display: none !important; }
+  body { background: #fff; }
+  .kartu-cetak { box-shadow: none !important; border: 0 !important; }
+}
+
+.pb-aman { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
