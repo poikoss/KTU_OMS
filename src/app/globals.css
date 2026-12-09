@@ -104,6 +104,8 @@ input[type="number"] { -moz-appearance: textfield; }
 /* Label disembunyikan secara visual saja (seperti sr-only), agar pembaca layar tetap mendengarnya. */
 .sidebar[data-rail] .nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .sidebar[data-rail] .nav-garis { display: block; }
+/* Rail selalu menampilkan semua ikon, walau grupnya terlipat di mode penuh. */
+.sidebar[data-rail] .nav-grup-isi { display: block; }
 .sidebar[data-rail] .nav-titik { display: block; }
 .sidebar[data-rail] .nav-tautan { justify-content: center; padding-inline: 0; }
 

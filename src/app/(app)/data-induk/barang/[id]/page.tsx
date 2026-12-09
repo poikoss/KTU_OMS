@@ -25,7 +25,7 @@ export default async function DetailBarang({ params, searchParams }: { params: P
   return (
     <>
       <JudulHalaman judul={b.nama} sub={[b.kode, b.part_number, b.merk].filter(Boolean).join(" · ")} kembali={{ href: "/data-induk/barang", label: "Barang" }}
-        aksi={<Lencana status={b.aktif ? "AKTIF" : "NONAKTIF"} />} />
+        status={<Lencana status={b.aktif ? "AKTIF" : "NONAKTIF"} />} />
       <PesanSimpan pesan={sp.pesan} />
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="min-w-0 space-y-5 lg:col-span-2">

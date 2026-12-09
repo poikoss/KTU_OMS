@@ -18,7 +18,7 @@ export default async function DetailVendor({ params, searchParams }: { params: P
   const kelola = punya(u, "po.buat") || punya(u, "master.kelola");
   return (
     <>
-      <JudulHalaman judul={v.nama} sub={v.kode} kembali={{ href: "/pembelian/vendor", label: "Vendor" }} aksi={<Lencana status={v.aktif ? "AKTIF" : "NONAKTIF"} />} />
+      <JudulHalaman judul={v.nama} sub={v.kode} kembali={{ href: "/pembelian/vendor", label: "Vendor" }} status={<Lencana status={v.aktif ? "AKTIF" : "NONAKTIF"} />} />
       <PesanSimpan pesan={sp.pesan} />
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="min-w-0 space-y-5 lg:col-span-2">

@@ -5,7 +5,7 @@ import { hariIni } from "@/lib/format";
 import { aksiBuatPenawaran } from "@/app/aksi/pembelian";
 import { AreaTeks, FormAksi, Isian, Pilihan, TombolKirim } from "@/components/form";
 import { BarisEditor } from "@/components/baris-editor";
-import { JudulHalaman, Kartu } from "@/components/ui";
+import { BilahAksi, JudulHalaman, Kartu, TombolLink } from "@/components/ui";
 
 export const metadata = { title: "Catat Penawaran" };
 export default async function Baru() {
@@ -26,7 +26,7 @@ export default async function Baru() {
           <div className="mt-4"><AreaTeks label="Catatan" name="catatan" rows={2} /></div>
         </Kartu>
         <Kartu judul="Barang dan harga"><BarisEditor barang={d.barang} mode="harga" boleLuarMaster /></Kartu>
-        <TombolKirim besar>Simpan penawaran</TombolKirim>
+        <BilahAksi><TombolLink href="/pembelian/penawaran" gaya="garis" className="min-h-12">Batal</TombolLink><TombolKirim besar>Simpan penawaran</TombolKirim></BilahAksi>
       </FormAksi>
     </>
   );

@@ -6,7 +6,7 @@ import { nilaiPengaturan } from "@/lib/services/pengaturan";
 import { angka, hariIni } from "@/lib/format";
 import { aksiTerima } from "@/app/aksi/pembelian";
 import { AreaTeks, FormAksi, Isian, Pilihan, TombolKirim, kelasIsian } from "@/components/form";
-import { Info, JudulHalaman, Kartu, Kosong, Tertunda } from "@/components/ui";
+import { BilahAksi, Info, JudulHalaman, Kartu, Kosong, Tertunda, TombolLink } from "@/components/ui";
 
 export const metadata = { title: "Terima Barang" };
 type R = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -56,7 +56,7 @@ export default async function Terima({ params }: { params: Promise<{ id: string 
             })}</ul>
           </Kartu>
           <AreaTeks label="Catatan penerimaan" name="catatan" rows={2} />
-          <TombolKirim besar gaya="merah">Simpan penerimaan</TombolKirim>
+          <BilahAksi><TombolLink href={`/pembelian/po/${id}`} gaya="garis" className="min-h-12">Batal</TombolLink><TombolKirim besar>Simpan penerimaan</TombolKirim></BilahAksi>
         </FormAksi>
       )}
     </>

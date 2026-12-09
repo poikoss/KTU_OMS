@@ -3,7 +3,7 @@ import { hariIni } from "@/lib/format";
 import { pilihanRitase } from "@/lib/services/insentif";
 import { aksiCatatRitase } from "@/app/aksi/lain";
 import { AreaTeks, FormAksi, Isian, Pilihan, TombolKirim } from "@/components/form";
-import { JudulHalaman, Kartu, Kosong, Tertunda } from "@/components/ui";
+import { BilahAksi, JudulHalaman, Kartu, Kosong, Tertunda, TombolLink } from "@/components/ui";
 
 export const metadata = { title: "Catat ritase" };
 
@@ -29,7 +29,7 @@ export default async function CatatRitase() {
               <Isian label="Jam kerja" name="jamKerja" type="number" inputMode="decimal" min={0} max={24} step="0.25" />
             </div>
             <AreaTeks label="Catatan" name="catatan" rows={2} maxLength={500} />
-            <TombolKirim besar gaya="merah" className="w-full sm:w-auto"><i className="ri-save-3-line" aria-hidden /> Simpan ritase</TombolKirim>
+            <BilahAksi><TombolLink href="/insentif" gaya="garis" className="min-h-12">Batal</TombolLink><TombolKirim besar><i className="ri-save-3-line" aria-hidden /> Simpan ritase</TombolKirim></BilahAksi>
           </FormAksi>
         </Kartu>
       )}

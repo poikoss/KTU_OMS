@@ -2,7 +2,7 @@ import { muat } from "@/lib/halaman";
 import { daftarKaryawan } from "@/lib/services/karyawan";
 import { aksiBuatAkun } from "@/app/aksi/akun";
 import { FormAksi, Isian, Pilihan, TombolKirim } from "@/components/form";
-import { Info, JudulHalaman, Kartu, Tertunda } from "@/components/ui";
+import { BilahAksi, Info, JudulHalaman, Kartu, Tertunda, TombolLink } from "@/components/ui";
 
 export const metadata = { title: "Buat Akun" };
 export default async function BuatAkun() {
@@ -24,7 +24,7 @@ export default async function BuatAkun() {
               <Pilihan label="Data karyawan" name="karyawanId" kosong="— Tidak dihubungkan —" opsi={tanpaAkun.map((x) => ({ nilai: x.id, label: `${x.nama}${x.nomor_karyawan ? ` (${x.nomor_karyawan})` : ""}` }))}
                 petunjuk="Hanya karyawan aktif yang belum punya akun." />
             </div>
-            <TombolKirim besar><i className="ri-user-add-line" aria-hidden /> Buat akun</TombolKirim>
+            <BilahAksi><TombolLink href="/admin/akun" gaya="garis" className="min-h-12">Batal</TombolLink><TombolKirim besar><i className="ri-user-add-line" aria-hidden /> Buat akun</TombolKirim></BilahAksi>
           </FormAksi>
         </Kartu>
         <div className="space-y-4">

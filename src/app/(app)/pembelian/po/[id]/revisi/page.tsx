@@ -3,8 +3,8 @@ import { muat } from "@/lib/halaman";
 import { detailPO } from "@/lib/services/pembelian";
 import { angka } from "@/lib/format";
 import { aksiRevisiPO } from "@/app/aksi/pembelian";
-import { AreaTeks, FormAksi, Isian, TombolKirim, kelasIsian } from "@/components/form";
-import { Info, JudulHalaman, Kartu } from "@/components/ui";
+import { AreaTeks, FormAksi, Isian, TombolKirim, GAYA_PANAH, kelasIsian, kelasPilihan } from "@/components/form";
+import { BilahAksi, Info, JudulHalaman, Kartu, TombolLink } from "@/components/ui";
 
 export const metadata = { title: "Revisi PO" };
 type R = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -33,7 +33,7 @@ export default async function Revisi({ params }: { params: Promise<{ id: string 
                 <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                   <label><span className="mb-1 block text-xs text-gray-500">Jumlah ({b.satuan})</span><input name={`qty.${b.id}`} type="number" step="any" min="0" defaultValue={num(v.qty)} required inputMode="decimal" className={`${kelasIsian} angka`} /></label>
                   <label><span className="mb-1 block text-xs text-gray-500">Harga satuan</span><input name={`harga.${b.id}`} type="number" step="any" min="0" defaultValue={num(v.harga_satuan)} required inputMode="decimal" className={`${kelasIsian} angka`} /></label>
-                  <label><span className="mb-1 block text-xs text-gray-500">Diskon</span><select name={`diskonBentuk.${b.id}`} defaultValue={v.diskon_bentuk ?? ""} className={kelasIsian}><option value="">Tanpa</option><option value="PERSEN">%</option><option value="NOMINAL">Rp</option></select></label>
+                  <label><span className="mb-1 block text-xs text-gray-500">Diskon</span><select name={`diskonBentuk.${b.id}`} defaultValue={v.diskon_bentuk ?? ""} className={kelasPilihan} style={GAYA_PANAH}><option value="">Tanpa</option><option value="PERSEN">%</option><option value="NOMINAL">Rp</option></select></label>
                   <label><span className="mb-1 block text-xs text-gray-500">Nilai diskon</span><input name={`diskonNilai.${b.id}`} type="number" step="any" min="0" defaultValue={num(v.diskon_nilai)} inputMode="decimal" className={`${kelasIsian} angka`} /></label>
                 </div>
               </li>
@@ -50,7 +50,7 @@ export default async function Revisi({ params }: { params: Promise<{ id: string 
             <Isian label="Total tertulis (Rp)" name="totalTertulis" type="number" step="any" />
           </div>
         </Kartu>
-        <TombolKirim besar>Ajukan revisi</TombolKirim>
+        <BilahAksi><TombolLink href={`/pembelian/po/${id}`} gaya="garis" className="min-h-12">Batal</TombolLink><TombolKirim besar>Ajukan revisi</TombolKirim></BilahAksi>
       </FormAksi>
     </>
   );

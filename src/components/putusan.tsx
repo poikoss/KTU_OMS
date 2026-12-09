@@ -12,7 +12,7 @@ export function KotakPutusan({ aksi, id, boleh, alasan, labelSetuju = "Setujui",
       {catatanSetuju && <p className="text-sm text-gray-600">{catatanSetuju}</p>}
       <AreaTeks label="Catatan keputusan" name="catatan" placeholder="Wajib diisi bila menolak" rows={2} />
       <div className="grid grid-cols-2 gap-2 sm:flex">
-        <TombolKirim gaya="merah" name="keputusan" value="SETUJUI"><i className="ri-check-line" aria-hidden /> {labelSetuju}</TombolKirim>
+        <TombolKirim gaya="utama" name="keputusan" value="SETUJUI"><i className="ri-check-line" aria-hidden /> {labelSetuju}</TombolKirim>
         <TombolKirim gaya="bahaya" name="keputusan" value="TOLAK"><i className="ri-close-line" aria-hidden /> Tolak</TombolKirim>
       </div>
     </FormAksi>

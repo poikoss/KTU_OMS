@@ -3,8 +3,8 @@ import { muat } from "@/lib/halaman";
 import { detailPO } from "@/lib/services/pembelian";
 import { angka, hariIni, rupiah } from "@/lib/format";
 import { aksiCatatFaktur } from "@/app/aksi/pembelian";
-import { FormAksi, Isian, TombolKirim, kelasIsian } from "@/components/form";
-import { Info, JudulHalaman, Kartu, Tertunda } from "@/components/ui";
+import { FormAksi, Isian, TombolKirim, GAYA_PANAH, kelasIsian, kelasPilihan } from "@/components/form";
+import { BilahAksi, Info, JudulHalaman, Kartu, Tertunda, TombolLink } from "@/components/ui";
 
 export const metadata = { title: "Catat Faktur" };
 type R = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -37,7 +37,7 @@ export default async function Faktur({ params }: { params: Promise<{ id: string 
                 <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                   <label><span className="mb-1 block text-xs text-gray-500">Jumlah ditagih</span><input name={`qty.${b.id}`} type="number" step="any" min="0" inputMode="decimal" className={`${kelasIsian} angka`} /></label>
                   <label><span className="mb-1 block text-xs text-gray-500">Harga satuan faktur</span><input name={`harga.${b.id}`} type="number" step="any" min="0" inputMode="decimal" defaultValue={v?.harga_satuan ? Number(v.harga_satuan) : undefined} className={`${kelasIsian} angka`} /></label>
-                  <label><span className="mb-1 block text-xs text-gray-500">Diskon</span><select name={`diskonBentuk.${b.id}`} className={kelasIsian}><option value="">Tanpa</option><option value="PERSEN">%</option><option value="NOMINAL">Rp</option></select></label>
+                  <label><span className="mb-1 block text-xs text-gray-500">Diskon</span><select name={`diskonBentuk.${b.id}`} className={kelasPilihan} style={GAYA_PANAH}><option value="">Tanpa</option><option value="PERSEN">%</option><option value="NOMINAL">Rp</option></select></label>
                   <label><span className="mb-1 block text-xs text-gray-500">Nilai diskon</span><input name={`diskonNilai.${b.id}`} type="number" step="any" min="0" inputMode="decimal" className={`${kelasIsian} angka`} /></label>
                 </div>
               </li>
@@ -56,7 +56,7 @@ export default async function Faktur({ params }: { params: Promise<{ id: string 
             </div>
           </div>
         </Kartu>
-        <TombolKirim besar gaya="merah">Simpan faktur</TombolKirim>
+        <BilahAksi><TombolLink href={`/pembelian/po/${id}`} gaya="garis" className="min-h-12">Batal</TombolLink><TombolKirim besar>Simpan faktur</TombolKirim></BilahAksi>
       </FormAksi>
     </>
   );

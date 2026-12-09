@@ -46,9 +46,9 @@ export default async function DetailPO({ params, searchParams }: { params: Promi
       <div className="mb-4 hidden items-center justify-between print:flex"><Logo lebar={110} /><p className="text-right text-sm">PT Karya Terang Utama<br />Purchase Order</p></div>
       <JudulHalaman judul={po.nomor} kembali={{ href: "/pembelian/po", label: "Purchase Order" }}
         sub={<>{harga ? po.vendor : "Vendor"} → {po.site}{po.gudang ? ` · ${po.gudang}` : ""}{revBerlaku > 0 && ` · berlaku revisi ${revBerlaku}`}</>}
+        status={<Lencana status={po.status} />}
         aksi={<div className="tanpa-cetak flex flex-wrap gap-2">
-          <Lencana status={po.status} />
-          {terbit && punya(u, "penerimaan.buat") && <TombolLink href={`/pembelian/po/${id}/terima`} gaya="merah" ikon="ri-inbox-archive-line">Terima barang</TombolLink>}
+          {terbit && punya(u, "penerimaan.buat") && <TombolLink href={`/pembelian/po/${id}/terima`} ikon="ri-inbox-archive-line">Terima barang</TombolLink>}
           {["TERBIT", "DITUTUP"].includes(po.status) && punya(u, "faktur.buat") && <TombolLink href={`/pembelian/po/${id}/faktur`} gaya="garis" ikon="ri-bill-line">Catat faktur</TombolLink>}
           {terbit && !ajuan && punya(u, "po.buat") && <TombolLink href={`/pembelian/po/${id}/revisi`} gaya="garis" ikon="ri-edit-2-line">Revisi PO</TombolLink>}
           <TombolCetak />
@@ -56,13 +56,27 @@ export default async function DetailPO({ params, searchParams }: { params: Promi
 
       <div className="space-y-5">
         {sp.pesan && PESAN[sp.pesan] && <Info nada="baik">{PESAN[sp.pesan]}</Info>}
-        <Kartu className="kartu-cetak"><Rincian data={[
+        <div className="grid gap-5 xl:grid-cols-3">
+        <Kartu judul="Rincian pesanan" className="kartu-cetak xl:col-span-2"><Rincian data={[
           ["Tanggal PO", tanggal(po.tanggal)], ...(harga ? [["Vendor", `${po.vendor} (${po.vendor_kode})`] as [string, string]] : []),
           ["Site tujuan", po.site], ["Gudang tujuan", po.gudang ?? "Ditentukan saat datang"],
           ["Dari PR", po.pr_id ? <Link href={`/pembelian/pr/${po.pr_id}`} className="underline">{po.pr_nomor}</Link> : "—"],
           ["Dari penawaran", po.penawaran_nomor ?? "—"], ["Dibuat oleh", `${po.pembuat} · ${waktu(po.dibuat_pada)}`],
           ...(po.alasan_tutup ? [["Ditutup/dibatalkan", `${po.penutup} · ${waktu(po.ditutup_pada)} — ${po.alasan_tutup}`] as [string, string]] : []),
         ]} /></Kartu>
+        <Kartu judul="Ringkasan" className="tanpa-cetak">
+          <ul className="-my-2 divide-y divide-gray-100 text-sm">
+            {([
+              ["Baris barang", (po.baris as R[]).length],
+              ["Baris sudah lengkap", (po.baris as R[]).filter((b) => b.posisi && Number(b.posisi.sisaMax) <= 0).length],
+              ["Penerimaan", po.penerimaan.length],
+              ["Retur", po.retur.length],
+              ...(punya(u, "faktur.lihat") ? [["Faktur", po.faktur.length], ["Faktur/nota menunggu keputusan", (po.faktur as R[]).filter((f) => f.status === "DIAJUKAN").length + (po.nota as R[]).filter((n) => n.status === "DIAJUKAN").length]] : []),
+              ...(harga && revisiIni ? [["Total PO berlaku", rupiah(revisiIni.total_hitung)]] : []),
+            ] as [string, number | string][]).map(([k, v]) => <li key={k} className="flex items-center justify-between gap-3 py-2.5"><span className="text-gray-600">{k}</span><span className="angka font-semibold text-primary">{typeof v === "number" ? angka(v) : v}</span></li>)}
+          </ul>
+        </Kartu>
+        </div>
 
         {/* Revisi menunggu keputusan */}
         {ajuan && (
@@ -196,6 +210,7 @@ export default async function DetailPO({ params, searchParams }: { params: Promi
           </Bagian>
         )}
 
+        <div className="grid items-start gap-5 xl:grid-cols-2">
         {/* Riwayat revisi */}
         <Bagian id="revisi" judul="Riwayat versi PO">
           <ol className="space-y-2 text-sm">{(po.revisi as R[]).map((r) => (
@@ -216,6 +231,7 @@ export default async function DetailPO({ params, searchParams }: { params: Promi
             </FormAksi>
           </Kartu>
         )}
+        </div>
       </div>
     </>
   );

@@ -1,25 +1,34 @@
 import Link from "next/link";
 import { Logo } from "./merek";
-import { Kerangka, MenuAkun, NavTautan } from "./shell-klien";
+import { GrupLipat, Kerangka, MenuAkun, NavTautan } from "./shell-klien";
 import { tombolBulat } from "./ui";
 import type { GrupNav } from "@/lib/navigasi";
 
 const LABEL_PERAN = { ADMIN: "Admin", MANAJEMEN: "Manajemen", KARYAWAN: "Karyawan" } as const;
 
+/** Menu panjang (Admin) dibuat bisa dilipat per grup; menu pendek selalu terbuka. Isi menu tetap ditentukan izin (navUntuk). */
+const BATAS_LIPAT = 12;
+
 function DaftarNav({ nav, jumlahAjuan }: { nav: GrupNav[]; jumlahAjuan: number }) {
+  const lipat = nav.reduce((n, g) => n + g.item.length, 0) > BATAS_LIPAT;
   return (
-    <nav className="space-y-5" aria-label="Menu utama">
-      {nav.map((g) => (
-        <div key={g.judul || "utama"}>
-          {g.judul && <p className="nav-judul mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-gray-400">{g.judul}</p>}
-          {g.judul && <hr className="nav-garis mx-2 mb-2 hidden border-gray-100" aria-hidden />}
+    <nav className="space-y-4" aria-label="Menu utama">
+      {nav.map((g) => {
+        const isi = (
           <ul className="space-y-0.5">
             {g.item.map((i) => (
               <li key={i.href}><NavTautan href={i.href} ikon={i.ikon} label={i.label} lencana={i.href === "/persetujuan" ? jumlahAjuan : 0} /></li>
             ))}
           </ul>
-        </div>
-      ))}
+        );
+        if (!g.judul) return <div key="utama">{isi}</div>;
+        return (
+          <div key={g.judul}>
+            <hr className="nav-garis mx-2 mb-2 hidden border-gray-100" aria-hidden />
+            <GrupLipat judul={g.judul} hrefs={g.item.map((i) => i.href)} lipat={lipat}>{isi}</GrupLipat>
+          </div>
+        );
+      })}
     </nav>
   );
 }
