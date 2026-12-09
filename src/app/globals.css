@@ -68,6 +68,9 @@ body {
 }
 
 .angka { font-variant-numeric: tabular-nums; }
+/* Angka besar di kartu (kartu = container query): ukuran aslinya dipertahankan, tetapi mengecil bila nominal panjang
+   tidak muat di lebar kartu. --n-angka = jumlah karakter; 0,6 em ≈ lebar satu digit tebal (dibulatkan ke atas). */
+.angka-pas { font-size: min(var(--ukuran-angka), calc(100cqi / (var(--n-angka, 6) * 0.6))); white-space: nowrap; }
 :focus-visible { outline: 2px solid var(--color-ktu-red); outline-offset: 2px; }
 
 input[type="number"]::-webkit-inner-spin-button,

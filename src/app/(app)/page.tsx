@@ -18,10 +18,15 @@ const ke = (href: string) => (sudahAda(href) ? href : undefined);
 const tautanKecil = "text-sm font-medium text-gray-500 transition-colors hover:text-primary";
 const daftar = "-my-2 divide-y divide-gray-100";
 const barisTautan = "flex items-center justify-between gap-3 py-3 transition-colors hover:text-ktu-red";
-/** Kolom kartu angka per jumlah kartu (≥1024px). Baris terakhir yang tidak penuh diisi kartu terakhir yang melebar. */
+/**
+ * Kolom kartu angka per jumlah kartu. Di 1024px sidebar ikut memakan ruang, jadi maks. 3 kolom (lg); 4–5 kolom baru di ≥1280px (xl).
+ * Baris terakhir yang tidak penuh diisi kartu terakhir yang melebar. Di bawah lg berlaku 2 kolom (lihat kelas grid di bawah).
+ */
 const GRID_STAT: Record<number, string> = {
-  1: "lg:grid-cols-1", 2: "lg:grid-cols-2", 3: "lg:grid-cols-3", 4: "lg:grid-cols-4",
-  5: "lg:grid-cols-3 lg:[&>*:last-child]:col-span-2 xl:grid-cols-5 xl:[&>*:last-child]:col-span-1", 6: "lg:grid-cols-3", 7: "lg:grid-cols-4 lg:[&>*:last-child]:col-span-2", 8: "lg:grid-cols-4",
+  1: "lg:grid-cols-1", 2: "lg:grid-cols-2", 3: "lg:grid-cols-3", 4: "xl:grid-cols-4",
+  5: "lg:grid-cols-3 lg:[&>*:last-child]:col-span-2 xl:grid-cols-5 xl:[&>*:last-child]:col-span-1", 6: "lg:grid-cols-3",
+  7: "lg:grid-cols-3 lg:[&>*:last-child]:col-span-3 xl:grid-cols-4 xl:[&>*:last-child]:col-span-2",
+  8: "lg:grid-cols-3 lg:[&>*:last-child]:col-span-2 xl:grid-cols-4 xl:[&>*:last-child]:col-span-1",
 };
 /** Kartu ringkasan: maks. 3 kolom agar baris angka tidak terbungkus; baris terakhir yang tidak penuh diisi kartu terakhir. */
 const GRID_RINGKAS: Record<number, string> = {
