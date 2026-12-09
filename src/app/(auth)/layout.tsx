@@ -1,4 +1,4 @@
-import { Gelombang, Logo, Ornamen } from "@/components/merek";
+import { Logo, Ornamen } from "@/components/merek";
 import { GayaFormAuth } from "@/components/form";
 
 export default function LayoutAuth({ children }: { children: React.ReactNode }) {
@@ -12,7 +12,7 @@ export default function LayoutAuth({ children }: { children: React.ReactNode }) 
         </div>
         <div className="relative mt-8 lg:mt-0">
           <p className="mb-3 flex items-center gap-3 text-xs font-medium uppercase tracking-[0.2em] text-ink-400">
-            <Gelombang className="h-4 text-ktu-red" /> Operations Management System
+            <span className="h-0.5 w-8 rounded-full bg-ktu-red" aria-hidden /> Operations Management System
           </p>
           <h1 className="max-w-md text-[26px] font-bold leading-tight tracking-tight sm:text-3xl lg:text-5xl">
             Menghubungkan setiap proses. Menggerakkan operasional.

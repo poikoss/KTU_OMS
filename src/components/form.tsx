@@ -2,7 +2,6 @@
 import { createContext, startTransition, useActionState, useCallback, useContext, useEffect, useId, useRef, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { cx, Info, kelasTombol, type GayaTombol } from "./ui";
-import { Gelombang } from "./merek";
 import { tampilkanToast } from "./toast";
 
 export type StatusAksi = { error?: string; ok?: string; rahasia?: { label: string; nilai: string }; tautan?: { href: string; label: string } } | null;
@@ -44,8 +43,10 @@ function tokenBaru(): string {
  * Formulir yang dikirim ke server action. Menampilkan pesan kesalahan dalam
  * bahasa sehari-hari, dan meminta konfirmasi untuk tindakan berdampak besar.
  */
-export function FormAksi({ aksi, children, className = "", konfirmasi, kosongkanSetelahBerhasil = false }: {
+export function FormAksi({ aksi, children, className = "", konfirmasi, kosongkanSetelahBerhasil = false, jagaPerubahan = false }: {
   aksi: Aksi; children: ReactNode; className?: string; konfirmasi?: string; kosongkanSetelahBerhasil?: boolean;
+  /** Formulir panjang: peringatan browser bila halaman ditutup/dimuat ulang saat isian sudah diubah tetapi belum dikirim. */
+  jagaPerubahan?: boolean;
 }) {
   const auth = useContext(KonteksAuth);
   // Proteksi kirim ganda: selama satu kiriman diproses, kiriman berikutnya dari formulir ini diabaikan
@@ -75,9 +76,17 @@ export function FormAksi({ aksi, children, className = "", konfirmasi, kosongkan
   }, [aksi, auth]);
   const [state, formAction, pending] = useActionState(aksiDenganToast, null);
   const ref = useRef<HTMLFormElement>(null);
+  const berubah = useRef(false);
+  useEffect(() => {
+    if (!jagaPerubahan) return;
+    const cegah = (e: BeforeUnloadEvent) => { if (berubah.current) { e.preventDefault(); e.returnValue = ""; } };
+    window.addEventListener("beforeunload", cegah);
+    return () => window.removeEventListener("beforeunload", cegah);
+  }, [jagaPerubahan]);
   // Isian hanya dikosongkan bila formulir memintanya dan aksi berhasil. Saat gagal, isian dibiarkan
   // agar pengguna cukup memperbaiki yang salah (React 19 me-reset otomatis bila memakai <form action>).
   useEffect(() => {
+    if (state?.ok) berubah.current = false;
     if (state?.ok && kosongkanSetelahBerhasil) ref.current?.reset();
     if (state?.error) ref.current?.querySelector('[role="alert"]')?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [state, kosongkanSetelahBerhasil]);
@@ -85,6 +94,7 @@ export function FormAksi({ aksi, children, className = "", konfirmasi, kosongkan
   const okSebaris = state?.ok && (auth || state.tautan);
   return (
     <form ref={ref} action={formAction} className={cx("space-y-4", className)}
+      onInput={() => { berubah.current = true; }}
       onSubmit={(e) => {
         // Setelah hydration, kiriman ditangani di sini (bukan oleh <form action>) agar React tidak
         // me-reset isian. Atribut action tetap ada untuk kiriman sebelum hydration (tetap POST).
@@ -116,7 +126,7 @@ export function TombolKirim({ children, gaya = "utama", besar = false, className
   const auth = useContext(KonteksAuth);
   return (
     <button type="submit" name={name} value={value} disabled={pending} className={cx(auth ? TOMBOL_AUTH(besar) : kelasTombol(gaya, besar), className)} aria-busy={pending}>
-      {pending ? <>{auth ? <Gelombang className="h-4" /> : <i className="ri-loader-4-line animate-spin text-base" aria-hidden />} Memproses…</> : children}
+      {pending ? <><i className="ri-loader-4-line animate-spin text-base" aria-hidden /> Memproses…</> : children}
     </button>
   );
 }
