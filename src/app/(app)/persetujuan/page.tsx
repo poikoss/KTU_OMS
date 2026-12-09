@@ -2,23 +2,71 @@ import Link from "next/link";
 import { muat } from "@/lib/halaman";
 import { halamanPersetujuan } from "@/lib/services/beranda";
 import { JENIS_PERSETUJUAN } from "@/lib/izin";
-import { waktu } from "@/lib/format";
-import { JudulHalaman, Kosong, Lencana } from "@/components/ui";
+import { angka, waktu } from "@/lib/format";
+import { JudulHalaman, Kosong, cx } from "@/components/ui";
+import { BilahAngka, TabStatus } from "@/components/ringkasan";
 
 export const metadata = { title: "Persetujuan" };
-export default async function Persetujuan() {
+
+const HARI = 24 * 60 * 60 * 1000;
+const umur = (w: string | Date) => Math.floor((Date.now() - new Date(w).getTime()) / HARI);
+
+export default async function Persetujuan({ searchParams }: { searchParams: Promise<{ jenis?: string }> }) {
+  const sp = await searchParams;
   const { d } = await muat(undefined, (k) => halamanPersetujuan(k));
-  const bisa = d.filter((a) => a.bolehPutus), lain = d.filter((a) => !a.bolehPutus);
-  const Item = ({ a }: { a: (typeof d)[number] }) => (
-    <li><Link href={a.href} className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-md transition-all hover:-translate-y-0.5 hover:shadow-xl">
-      <div className="min-w-0"><p className="text-xs font-medium uppercase tracking-wide text-gray-400">{JENIS_PERSETUJUAN[a.jenis]}</p><p className="truncate font-semibold">{a.judul}</p><p className="text-xs text-gray-500">{a.nomor} · {a.pembuat} · {waktu(a.waktu)}</p>{a.alasan && <p className="mt-1 text-xs text-gray-500">{a.alasan}</p>}</div>
-      <i className="ri-arrow-right-s-line text-xl text-gray-400" aria-hidden /></Link></li>
-  );
+  const bisaSemua = d.filter((a) => a.bolehPutus);
+  const jumlahJenis = bisaSemua.reduce<Record<string, number>>((m, a) => ({ ...m, [a.jenis]: (m[a.jenis] ?? 0) + 1 }), {});
+  const opsi = Object.keys(jumlahJenis).map((j) => [j, JENIS_PERSETUJUAN[j as keyof typeof JENIS_PERSETUJUAN] ?? j] as [string, string]);
+  const bisa = sp.jenis ? bisaSemua.filter((a) => a.jenis === sp.jenis) : bisaSemua;
+  const lain = d.filter((a) => !a.bolehPutus);
+  const tertua = bisaSemua.length ? Math.max(...bisaSemua.map((a) => umur(a.waktu))) : 0;
+
+  const Item = ({ a, redup }: { a: (typeof d)[number]; redup?: boolean }) => {
+    const hari = umur(a.waktu);
+    return (
+      <li>
+        <Link href={a.href} className={cx("group flex items-center gap-4 rounded-2xl bg-white p-4 shadow-md transition-all hover:-translate-y-0.5 hover:shadow-xl sm:px-6", redup && "opacity-80")}>
+          <span className={cx("hidden h-10 w-10 shrink-0 items-center justify-center rounded-full sm:flex", redup ? "bg-gray-100 text-gray-500" : "bg-amber-50 text-amber-700")} aria-hidden>
+            <i className={redup ? "ri-time-line" : "ri-checkbox-multiple-line"} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-medium uppercase tracking-wide text-gray-400">{JENIS_PERSETUJUAN[a.jenis]}</p>
+            <p className="truncate font-semibold text-primary">{a.judul}</p>
+            <p className="text-xs text-gray-500">{a.nomor} · oleh {a.pembuat} · {waktu(a.waktu)}</p>
+            {a.alasan && <p className="mt-1 text-xs text-gray-500">{a.alasan}</p>}
+          </div>
+          <span className={cx("angka shrink-0 text-right text-xs", hari >= 3 && !redup ? "font-semibold text-ktu-red" : "text-gray-500")}>
+            {hari === 0 ? "hari ini" : `${angka(hari)} hari`}<span className="block font-normal text-gray-400">menunggu</span>
+          </span>
+          <i className="ri-arrow-right-s-line text-xl text-gray-400 transition-transform group-hover:translate-x-0.5" aria-hidden />
+        </Link>
+      </li>
+    );
+  };
+
   return (
     <>
       <JudulHalaman judul="Persetujuan" sub="Dokumen yang menunggu keputusan. Anda tidak bisa memutus dokumen buatan sendiri." />
-      {!bisa.length ? <Kosong judul="Tidak ada yang menunggu keputusan Anda" ikon="ri-checkbox-circle-line" /> : <ul className="space-y-2.5">{bisa.map((a) => <Item key={`${a.jenis}-${a.id}`} a={a} />)}</ul>}
-      {lain.length > 0 && <><h2 className="mb-2 mt-8 flex items-center gap-2 text-sm font-semibold text-gray-600">Menunggu orang lain <Lencana status="DIAJUKAN" label={String(lain.length)} /></h2><ul className="space-y-2.5 opacity-80">{lain.map((a) => <Item key={`${a.jenis}-${a.id}`} a={a} />)}</ul></>}
+      <BilahAngka item={[
+        { label: "Menunggu keputusan Anda", nilai: bisaSemua.length, nada: bisaSemua.length ? "peringatan" : "baik" },
+        { label: "Jenis dokumen", nilai: opsi.length, catatan: "dalam antrean Anda" },
+        { label: "Paling lama menunggu", nilai: tertua, catatan: "hari sejak diajukan" },
+        { label: "Menunggu orang lain", nilai: lain.length, catatan: "buatan Anda / bukan kewenangan Anda" },
+      ]} />
+      {opsi.length > 1 && <TabStatus dasar="/persetujuan" aktif={sp.jenis} opsi={opsi} jumlah={jumlahJenis} label="Saring jenis dokumen" />}
+      <section aria-labelledby="judul-anda">
+        <h2 id="judul-anda" className="mb-3 text-lg font-semibold text-primary">Perlu keputusan Anda</h2>
+        {!bisa.length
+          ? <Kosong judul={sp.jenis ? "Tidak ada dokumen jenis ini" : "Tidak ada yang menunggu keputusan Anda"} ikon="ri-checkbox-circle-line" />
+          : <ul className="space-y-2.5">{bisa.map((a) => <Item key={`${a.jenis}-${a.id}`} a={a} />)}</ul>}
+      </section>
+      {lain.length > 0 && (
+        <section aria-labelledby="judul-lain" className="mt-8">
+          <h2 id="judul-lain" className="mb-1 text-lg font-semibold text-primary">Menunggu orang lain</h2>
+          <p className="mb-3 text-sm text-gray-500">Terlihat oleh Anda, tetapi diputus oleh penyetuju lain.</p>
+          <ul className="space-y-2.5">{lain.map((a) => <Item key={`${a.jenis}-${a.id}`} a={a} redup />)}</ul>
+        </section>
+      )}
     </>
   );
 }
