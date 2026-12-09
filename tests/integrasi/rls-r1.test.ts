@@ -36,12 +36,23 @@ const TABEL_BARU = ["pengguna", "pengguna_peran", "penugasan_persetujuan", "pera
   "koreksi_stok_baris", "surat_jalan_baris", "nomor_urut"];
 
 describe("katalog: semua tabel ber-RLS, fungsi DEFINER aman", () => {
-  it("setiap tabel publik (kecuali schema_migrasi yang tertutup total bagi ktu_app) memakai RLS", async () => {
+  it("setiap tabel publik memakai RLS (sejak migrasi 018 termasuk schema_migrasi, yang juga tertutup total bagi ktu_app)", async () => {
     const r = await pemilik(`SELECT c.relname FROM pg_class c WHERE c.relnamespace = 'public'::regnamespace AND c.relkind = 'r' AND NOT c.relrowsecurity`);
-    expect(r.map((x) => x.relname)).toEqual(["schema_migrasi"]);
+    expect(r.map((x) => x.relname)).toEqual([]);
     const hak = await pemilik(`SELECT has_table_privilege('ktu_app', 'schema_migrasi', 'SELECT') OR has_table_privilege('ktu_app', 'schema_migrasi', 'INSERT')
       OR has_table_privilege('ktu_app', 'schema_migrasi', 'UPDATE') OR has_table_privilege('ktu_app', 'schema_migrasi', 'DELETE') AS ada`);
     expect(hak[0].ada).toBe(false);
+  });
+
+  it("migrasi 018: tidak ada fungsi aplikasi (non-ekstensi) yang bisa dieksekusi PUBLIC; ktu_app tetap bisa", async () => {
+    const r = await pemilik(`SELECT p.oid::regprocedure::text AS f,
+        (p.proacl IS NULL OR EXISTS (SELECT 1 FROM aclexplode(p.proacl) a WHERE a.grantee = 0)) AS publik,
+        has_function_privilege('ktu_app', p.oid, 'EXECUTE') AS app
+      FROM pg_proc p WHERE p.pronamespace = 'public'::regnamespace
+        AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = p.oid AND d.deptype = 'e')`);
+    expect(r.length).toBeGreaterThan(30);
+    expect(r.filter((x) => x.publik).map((x) => x.f)).toEqual([]);
+    expect(r.filter((x) => !x.app).map((x) => x.f)).toEqual([]);
   });
 
   it("fungsi SECURITY DEFINER: tidak bisa dieksekusi PUBLIC, search_path terkunci (public, pg_temp)", async () => {

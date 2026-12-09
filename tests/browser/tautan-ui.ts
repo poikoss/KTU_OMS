@@ -1,9 +1,9 @@
 import { chromium, type Page } from "@playwright/test";
-import { masuk } from "../e2e/bantu";
+import { masuk, UJI_URL } from "../e2e/bantu";
 // Tautan buntu: setiap peran membuka menu & halaman yang ditautkan (2 tingkat), lalu semua <a href> internal
 // yang terlihat diperiksa. 404/500 = temuan. Hanya GET; tidak mengirim formulir; unduhan (/api/) dilewati.
 const PERAN = (process.env.PERAN ?? "admin.demo,manajemen.demo,gudang.demo,site.demo,beli.demo,timekeeper.demo,hr.demo").split(",");
-const B = "http://127.0.0.1:3000";
+const B = UJI_URL;
 (async () => {
   const b = await chromium.launch();
   const temuan: string[] = [];

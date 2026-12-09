@@ -7,7 +7,8 @@ import { ZipRusak, bacaDaftarZip, bacaEntri, tulisZip } from "./zip";
  */
 export class BerkasTolak extends Error {}
 
-export const MAKS_UKURAN = 5 * 1024 * 1024;
+// 4 MB: batas badan permintaan fungsi Vercel 4,5 MB (termasuk overhead multipart). Berlaku sama di semua lingkungan.
+export const MAKS_UKURAN = 4 * 1024 * 1024;
 export const MAKS_BARIS_DATA = 5000;
 const MAKS_KOLOM = 50;
 

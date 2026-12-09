@@ -1,7 +1,7 @@
 import { chromium, type Page } from "@playwright/test";
 import { Client } from "pg";
-import { masuk, ENV } from "../e2e/bantu";
-const db = new Client({ host: "127.0.0.1", port: Number(ENV.PG_PORT), user: "ktu_owner", password: ENV.KTU_OWNER_PASSWORD, database: "ktu_oms" });
+import { masuk, dbUji, UJI_URL } from "../e2e/bantu";
+const db = new Client(dbUji("ktu_owner"));
 const hasil: string[] = [];
 const cek = (n: string, ok: boolean, info = "") => hasil.push(`${ok ? "LULUS" : "GAGAL"} ${n} ${info}`);
 const meluber = (p: Page) => p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -9,7 +9,7 @@ const meluber = (p: Page) => p.evaluate(() => document.documentElement.scrollWid
   await db.connect();
   const b = await chromium.launch();
   // Timekeeper (HP): catat ritase baru lalu ajukan perubahan dari halaman detailnya
-  const ctxTk = await b.newContext({ baseURL: "http://127.0.0.1:3000", viewport: { width: 390, height: 844 }, isMobile: true });
+  const ctxTk = await b.newContext({ baseURL: UJI_URL, viewport: { width: 390, height: 844 }, isMobile: true });
   const tk = await ctxTk.newPage();
   tk.on("dialog", (d) => d.accept());
   await masuk(tk, "timekeeper.demo");
@@ -36,7 +36,7 @@ const meluber = (p: Page) => p.evaluate(() => document.documentElement.scrollWid
   cek("HP: detail tanpa meluber", (await meluber(tk)) <= 1, `${await meluber(tk)}px`);
 
   // Admin (desktop): dari Persetujuan → detail → setujui
-  const ad = await (await b.newContext({ baseURL: "http://127.0.0.1:3000", viewport: { width: 1366, height: 800 } })).newPage();
+  const ad = await (await b.newContext({ baseURL: UJI_URL, viewport: { width: 1366, height: 800 } })).newPage();
   ad.on("dialog", (d) => d.accept());
   await masuk(ad, "admin.demo");
   await ad.goto("/persetujuan");

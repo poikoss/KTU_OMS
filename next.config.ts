@@ -17,8 +17,8 @@ const nextConfig: NextConfig = {
   // Lencana "N" pengembangan menutupi menu sidebar di pojok kiri bawah.
   devIndicators: false,
   serverExternalPackages: ["@node-rs/argon2", "pg"],
-  // Unggahan impor maks 5 MB (diperiksa lagi di server); sisa ruang untuk overhead multipart.
-  experimental: { serverActions: { bodySizeLimit: "6mb" } },
+  // Unggahan impor maks 4 MB (diperiksa lagi di server). Vercel menolak badan permintaan > 4,5 MB.
+  experimental: { serverActions: { bodySizeLimit: "4.5mb" } },
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },

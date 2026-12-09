@@ -1,9 +1,9 @@
 import { chromium } from "@playwright/test";
 import { Client } from "pg";
 import { randomUUID } from "node:crypto";
-import { masuk, ENV } from "../e2e/bantu";
+import { masuk, dbUji, UJI_URL } from "../e2e/bantu";
 (async () => {
-  const db = new Client({ host: "127.0.0.1", port: Number(ENV.PG_PORT), user: "ktu_owner", password: ENV.KTU_OWNER_PASSWORD, database: "ktu_oms" });
+  const db = new Client(dbUji("ktu_owner"));
   await db.connect();
   // Pembersihan dipicu kiriman formulir paling sering sekali per jam per proses server (JEDA_BERSIH_MS di src/lib/halaman.ts).
   // Bila sudah berjalan < 1 jam lalu, uji ini tidak bisa membuktikan apa pun: laporkan TIDAK DIUJI (bukan lulus), jangan sisipkan token.
@@ -17,7 +17,7 @@ import { masuk, ENV } from "../e2e/bantu";
   await db.query("INSERT INTO kunci_aksi (kunci, pengguna_id, dibuat_pada) VALUES ($1,$2, now() - interval '8 days')", [lama, uid]);
   const auditSebelum = Number((await db.query("SELECT count(*) n FROM audit_log WHERE aksi = 'sistem.bersih_kunci_aksi'")).rows[0].n);
   const b = await chromium.launch();
-  const p = await (await b.newContext({ baseURL: "http://127.0.0.1:3000" })).newPage();
+  const p = await (await b.newContext({ baseURL: UJI_URL })).newPage();
   p.on("dialog", (d) => d.accept());
   await masuk(p, "gudang.demo");
   await p.goto("/stok/keluar");

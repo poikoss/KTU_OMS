@@ -5,8 +5,21 @@ import { createDecipheriv } from "node:crypto";
 import type { Page } from "@playwright/test";
 
 // Pengujian end-to-end memakai database pengembangan lokal (data sintetis) dan akun demo.
-export const ENV: Record<string, string> = Object.fromEntries(
-  readFileSync(".env.local", "utf8").split("\n").map((l) => l.match(/^([A-Z0-9_]+)=(.*)$/)).filter(Boolean).map((m) => [m![1], m![2]]));
+// Target lain (mis. simulasi/staging): KTU_UJI_ENV_FILE = berkas env staging, KTU_UJI_URL = alamat aplikasi.
+const bacaEnv = (f: string): Record<string, string> => Object.fromEntries(
+  readFileSync(f, "utf8").split("\n").map((l) => l.match(/^([A-Z0-9_]+)=(.*)$/)).filter(Boolean).map((m) => [m![1], m![2]]));
+const ENV_STAGING = process.env.KTU_UJI_ENV_FILE ? bacaEnv(process.env.KTU_UJI_ENV_FILE) : null;
+export const ENV: Record<string, string> = { ...bacaEnv(".env.local"), ...(ENV_STAGING ?? {}) };
+export const UJI_URL = process.env.KTU_UJI_URL ?? "http://127.0.0.1:3000";
+/** Koneksi database untuk pemeriksaan uji (lokal: ktu_oms; staging: dari berkas env staging). */
+export function dbUji(user: "ktu_owner" | "ktu_app") {
+  const password = user === "ktu_owner" ? ENV.KTU_OWNER_PASSWORD : ENV.KTU_APP_PASSWORD;
+  if (ENV_STAGING) {
+    if (ENV_STAGING.STAGING_DB_SSL_CA_FILE) throw new Error("Uji browser ke database staging non-lokal tidak didukung dari sini.");
+    return { host: ENV_STAGING.STAGING_DB_HOST, port: Number(ENV_STAGING.STAGING_DB_PORT_SESI), database: ENV_STAGING.STAGING_DB_NAME ?? "postgres", user, password };
+  }
+  return { host: "127.0.0.1", port: Number(ENV.PG_PORT), database: "ktu_oms", user, password };
+}
 
 function dekripsi(data: string): string {
   const [, iv, tag, isi] = data.split(".");
@@ -16,7 +29,7 @@ function dekripsi(data: string): string {
 }
 
 export async function kodeMfa(login: string): Promise<string> {
-  const db = new Client({ host: "127.0.0.1", port: Number(ENV.PG_PORT), user: "ktu_owner", password: ENV.KTU_OWNER_PASSWORD, database: "ktu_oms" });
+  const db = new Client(dbUji("ktu_owner"));
   await db.connect();
   const r = await db.query("SELECT mfa_secret_enc, mfa_langkah_terakhir FROM pengguna WHERE login_id = $1", [login]);
   await db.end();

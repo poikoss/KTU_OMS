@@ -15,7 +15,10 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "staging:rahasia": "tsx scripts/staging/rahasia.ts",
+    "staging:siapkan": "tsx scripts/staging/siapkan.ts",
+    "staging:verifikasi": "tsx scripts/staging/verifikasi.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",
@@ -45,5 +48,8 @@
     "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

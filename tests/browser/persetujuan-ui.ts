@@ -1,12 +1,12 @@
 // Saringan & pencarian antrean Persetujuan (regresi: chip jenis menautkan ?status=, halaman dulu membaca ?jenis= → saringan tak berfungsi).
 // Hanya GET. Butuh minimal satu dokumen yang bisa diputus Manajemen demo; bila tidak ada → TIDAK DIUJI (kode 2).
 import { chromium } from "@playwright/test";
-import { masuk } from "../e2e/bantu";
+import { masuk, UJI_URL } from "../e2e/bantu";
 const hasil: string[] = [];
 const cek = (n: string, ok: boolean, info = "") => hasil.push(`${ok ? "LULUS" : "GAGAL"} ${n} ${info}`);
 (async () => {
   const b = await chromium.launch();
-  const p = await (await b.newContext({ baseURL: "http://127.0.0.1:3000" })).newPage();
+  const p = await (await b.newContext({ baseURL: UJI_URL })).newPage();
   await masuk(p, "manajemen.demo");
   await p.goto("/persetujuan");
   const bagian = p.locator("section", { has: p.locator("#judul-anda") });

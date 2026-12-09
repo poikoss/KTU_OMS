@@ -1,10 +1,10 @@
 // Menyiapkan PO sintetis berstatus DIAJUKAN lewat formulir (sebagai Purchasing) untuk putus-po-ui.ts.
 // Mengubah data dev: menambah satu PO contoh (keterangan "UJI-PUTUS-PO"). Mencetak PO_ID.
 import { chromium } from "@playwright/test";
-import { masuk } from "../e2e/bantu";
+import { masuk, UJI_URL } from "../e2e/bantu";
 (async () => {
   const b = await chromium.launch();
-  const p = await (await b.newContext({ baseURL: "http://127.0.0.1:3000", viewport: { width: 1366, height: 900 } })).newPage();
+  const p = await (await b.newContext({ baseURL: UJI_URL, viewport: { width: 1366, height: 900 } })).newPage();
   await masuk(p, "beli.demo");
   await p.goto("/pembelian/po/baru");
   const pilih1 = async (sel: string) => { const s = p.locator(sel).first(); await s.selectOption((await s.locator("option").nth(1).getAttribute("value"))!); };

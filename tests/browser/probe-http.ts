@@ -1,6 +1,6 @@
 import { chromium } from "@playwright/test";
-import { masuk } from "../e2e/bantu";
-const B = "http://127.0.0.1:3000";
+import { masuk, UJI_URL } from "../e2e/bantu";
+const B = UJI_URL;
 const hasil: string[] = [];
 const cek = (n: string, ok: boolean, info = "") => hasil.push(`${ok ? "LULUS" : "GAGAL"} ${n} ${info}`);
 (async () => {

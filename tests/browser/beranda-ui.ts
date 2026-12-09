@@ -1,13 +1,13 @@
 // Beranda per peran: kartu hanya muncul sesuai izin, dan angka insentif di Beranda = angka di halaman Insentif (sumber yang sama).
 // Hanya GET; tidak mengubah data.
 import { chromium, type Page } from "@playwright/test";
-import { masuk } from "../e2e/bantu";
+import { masuk, UJI_URL } from "../e2e/bantu";
 const hasil: string[] = [];
 const cek = (n: string, ok: boolean, info = "") => hasil.push(`${ok ? "LULUS" : "GAGAL"} ${n} ${info}`);
 const angkaDari = (t: string) => Number(t.replace(/\./g, "").match(/\d+/)?.[0] ?? NaN);
 (async () => {
   const b = await chromium.launch();
-  const buka = async (login: string) => { const p = await (await b.newContext({ baseURL: "http://127.0.0.1:3000", viewport: { width: 1440, height: 900 } })).newPage(); await masuk(p, login); return p; };
+  const buka = async (login: string) => { const p = await (await b.newContext({ baseURL: UJI_URL, viewport: { width: 1440, height: 900 } })).newPage(); await masuk(p, login); return p; };
   const kartu = (p: Page, label: string) => p.locator("main").getByText(label, { exact: true });
   // Kartu angka bertautan dirender sebagai <a>: teksnya "Label\nNilai\nCatatan"; ambil baris kedua.
   const nilaiKartu = async (p: Page, label: string) => {

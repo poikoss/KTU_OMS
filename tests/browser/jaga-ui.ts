@@ -1,12 +1,12 @@
 // Peringatan perubahan belum disimpan (FormAksi jagaPerubahan): muncul bila isian diubah lalu halaman dimuat ulang;
 // tidak muncul pada formulir yang belum disentuh (kontrol). Tidak mengirim formulir; tidak mengubah data.
 import { chromium } from "@playwright/test";
-import { masuk } from "../e2e/bantu";
+import { masuk, UJI_URL } from "../e2e/bantu";
 const hasil: string[] = [];
 const cek = (n: string, ok: boolean, info = "") => hasil.push(`${ok ? "LULUS" : "GAGAL"} ${n} ${info}`);
 (async () => {
   const b = await chromium.launch();
-  const ctx = await b.newContext({ baseURL: "http://127.0.0.1:3000" });
+  const ctx = await b.newContext({ baseURL: UJI_URL });
   await masuk(await ctx.newPage(), "gudang.demo");
   let dialog = "";
   for (const rute of ["/stok/koreksi/baru", "/surat-jalan/baru", "/stok/masuk"]) {

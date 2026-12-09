@@ -1,10 +1,10 @@
 import { chromium } from "@playwright/test";
 import { Client } from "pg";
-import { masuk, ENV } from "../e2e/bantu";
+import { masuk, dbUji, UJI_URL } from "../e2e/bantu";
 const hasil: string[] = [];
 const cek = (n: string, ok: boolean, info = "") => hasil.push(`${ok ? "LULUS" : "GAGAL"} ${n} ${info}`);
 (async () => {
-  const db = new Client({ host: "127.0.0.1", port: Number(ENV.PG_PORT), user: "ktu_owner", password: ENV.KTU_OWNER_PASSWORD, database: "ktu_oms" });
+  const db = new Client(dbUji("ktu_owner"));
   await db.connect();
   const poPusat = (await db.query(`SELECT po.id, v.nama AS vendor FROM po JOIN vendor v ON v.id = po.vendor_id JOIN gudang g ON g.id = po.gudang_tujuan_id
     WHERE g.kode = (SELECT g2.kode FROM pengguna_peran pp JOIN gudang g2 ON g2.id = pp.gudang_id JOIN pengguna u ON u.id = pp.pengguna_id WHERE u.login_id = 'gudang.demo' LIMIT 1) ORDER BY po.dibuat_pada DESC LIMIT 1`)).rows[0];
@@ -12,7 +12,7 @@ const cek = (n: string, ok: boolean, info = "") => hasil.push(`${ok ? "LULUS" : 
   const prUtara = (await db.query("SELECT pr.id FROM pr JOIN site s ON s.id = pr.site_id WHERE s.kode = 'UTARA' LIMIT 1")).rows[0];
   const prLain = (await db.query("SELECT pr.id FROM pr JOIN site s ON s.id = pr.site_id WHERE s.kode <> 'UTARA' LIMIT 1")).rows[0];
   const b = await chromium.launch();
-  const buka = async (login: string, hp = false) => { const p = await (await b.newContext({ baseURL: "http://127.0.0.1:3000", viewport: hp ? { width: 390, height: 844 } : { width: 1366, height: 800 }, isMobile: hp })).newPage(); await masuk(p, login); return p; };
+  const buka = async (login: string, hp = false) => { const p = await (await b.newContext({ baseURL: UJI_URL, viewport: hp ? { width: 390, height: 844 } : { width: 1366, height: 800 }, isMobile: hp })).newPage(); await masuk(p, login); return p; };
   const g = await buka("gudang.demo", true);
   if (poPusat) {
     await g.goto(`/pembelian/po/${poPusat.id}`);

@@ -55,7 +55,7 @@ describe("Format berkas", () => {
     expect(() => kenaliFormat("virus.exe", b("MZ"))).toThrow(/Hanya berkas/);
     expect(() => kenaliFormat("a.xlsx", Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0]))).toThrow(/Excel lama atau terenkripsi/);
     expect(() => kenaliFormat("a.csv", Buffer.alloc(0))).toThrow(/kosong/);
-    expect(() => kenaliFormat("a.csv", Buffer.alloc(5 * 1024 * 1024 + 1, 97))).toThrow(/5 MB/);
+    expect(() => kenaliFormat("a.csv", Buffer.alloc(4 * 1024 * 1024 + 1, 97))).toThrow(/4 MB/);
   });
 });
 
