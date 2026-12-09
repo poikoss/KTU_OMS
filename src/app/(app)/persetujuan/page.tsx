@@ -5,20 +5,24 @@ import { JENIS_PERSETUJUAN } from "@/lib/izin";
 import { angka, waktu } from "@/lib/format";
 import { JudulHalaman, Kosong, cx } from "@/components/ui";
 import { BilahAngka, TabStatus } from "@/components/ringkasan";
+import { Saring, SaringTeks } from "@/components/saring";
 
 export const metadata = { title: "Persetujuan" };
 
 const HARI = 24 * 60 * 60 * 1000;
 const umur = (w: string | Date) => Math.floor((Date.now() - new Date(w).getTime()) / HARI);
 
-export default async function Persetujuan({ searchParams }: { searchParams: Promise<{ jenis?: string }> }) {
+export default async function Persetujuan({ searchParams }: { searchParams: Promise<{ status?: string; q?: string }> }) {
   const sp = await searchParams;
   const { d } = await muat(undefined, (k) => halamanPersetujuan(k));
   const bisaSemua = d.filter((a) => a.bolehPutus);
   const jumlahJenis = bisaSemua.reduce<Record<string, number>>((m, a) => ({ ...m, [a.jenis]: (m[a.jenis] ?? 0) + 1 }), {});
   const opsi = Object.keys(jumlahJenis).map((j) => [j, JENIS_PERSETUJUAN[j as keyof typeof JENIS_PERSETUJUAN] ?? j] as [string, string]);
-  const bisa = sp.jenis ? bisaSemua.filter((a) => a.jenis === sp.jenis) : bisaSemua;
-  const lain = d.filter((a) => !a.bolehPutus);
+  // Pencarian di antrean yang sudah tersaring izin (bukan kueri baru): nomor, judul, pembuat, alasan.
+  const q = (sp.q ?? "").trim().toLowerCase();
+  const cocok = (a: (typeof d)[number]) => !q || [a.nomor, a.judul, a.pembuat, a.alasan].some((x) => String(x ?? "").toLowerCase().includes(q));
+  const bisa = bisaSemua.filter((a) => (!sp.status || a.jenis === sp.status) && cocok(a));
+  const lain = d.filter((a) => !a.bolehPutus && cocok(a));
   const tertua = bisaSemua.length ? Math.max(...bisaSemua.map((a) => umur(a.waktu))) : 0;
 
   const Item = ({ a, redup }: { a: (typeof d)[number]; redup?: boolean }) => {
@@ -53,11 +57,17 @@ export default async function Persetujuan({ searchParams }: { searchParams: Prom
         { label: "Paling lama menunggu", nilai: tertua, catatan: "hari sejak diajukan" },
         { label: "Menunggu orang lain", nilai: lain.length, catatan: "buatan Anda / bukan kewenangan Anda" },
       ]} />
-      {opsi.length > 1 && <TabStatus dasar="/persetujuan" aktif={sp.jenis} opsi={opsi} jumlah={jumlahJenis} label="Saring jenis dokumen" />}
+      {d.length > 0 && (
+        <Saring aksi="/persetujuan">
+          <SaringTeks name="q" label="Cari" nilai={sp.q} placeholder="Nomor, judul, atau nama pembuat" />
+          {sp.status && <input type="hidden" name="status" value={sp.status} />}
+        </Saring>
+      )}
+      {opsi.length > 1 && <TabStatus dasar="/persetujuan" aktif={sp.status} opsi={opsi} jumlah={jumlahJenis} lain={{ q: sp.q }} label="Saring jenis dokumen" />}
       <section aria-labelledby="judul-anda">
         <h2 id="judul-anda" className="mb-3 text-lg font-semibold text-primary">Perlu keputusan Anda</h2>
         {!bisa.length
-          ? <Kosong judul={sp.jenis ? "Tidak ada dokumen jenis ini" : "Tidak ada yang menunggu keputusan Anda"} ikon="ri-checkbox-circle-line" />
+          ? <Kosong judul={q ? "Tidak ada yang cocok dengan pencarian" : sp.status ? "Tidak ada dokumen jenis ini" : "Tidak ada yang menunggu keputusan Anda"} ikon={q ? "ri-search-line" : "ri-checkbox-circle-line"} />
           : <ul className="space-y-2.5">{bisa.map((a) => <Item key={`${a.jenis}-${a.id}`} a={a} />)}</ul>}
       </section>
       {lain.length > 0 && (
