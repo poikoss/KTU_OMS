@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { muat } from "@/lib/halaman";
 import { detailAkun, pilihanPeranFungsional, riwayatAkun } from "@/lib/services/akun";
@@ -36,7 +37,7 @@ export default async function DetailAkun({ params }: { params: Promise<{ id: str
   return (
     <>
       <JudulHalaman judul={a.nama_tampil} sub={<span className="font-mono">{a.login_id}</span>} kembali={{ href: "/admin/akun", label: "Akun & Akses" }}
-        aksi={<StatusAkun r={a as never} />} />
+        status={<StatusAkun r={a as never} />} />
       <div className="grid gap-5 lg:grid-cols-5">
         <div className="space-y-5 lg:col-span-3">
           {diri && <Info>Ini akun Anda sendiri. Anda tidak bisa mengubah peran, menonaktifkan, mereset password atau MFA akun sendiri lewat halaman ini.</Info>}
@@ -152,16 +153,17 @@ export default async function DetailAkun({ params }: { params: Promise<{ id: str
               </FormAksi>
             </Kartu>
           )}
-          <Kartu judul="Jejak audit akun">
+          <Kartu judul="Jejak audit akun" aksi={<span className="text-xs text-gray-500">10 terakhir</span>}>
             {d.riwayat.length ? (
-              <ol className="-my-1 divide-y divide-gray-100 text-sm">{(d.riwayat as R[]).map((r, i) => (
+              <ol className="-my-1 divide-y divide-gray-100 text-sm">{(d.riwayat as R[]).slice(0, 10).map((r, i) => (
                 <li key={i} className="py-2">
                   <div className="flex items-center justify-between gap-2"><span className="font-mono text-xs">{r.aksi}</span><Lencana status={r.hasil} /></div>
                   <p className="text-xs text-gray-500">{waktu(r.waktu)} · {r.login_id ?? "sistem"}{r.alasan ? ` · ${r.alasan}` : ""}</p>
                 </li>
               ))}</ol>
             ) : <p className="text-sm text-gray-500">Belum ada catatan.</p>}
-            <p className="mt-3 text-xs text-gray-500">Catatan audit hanya bisa ditambah, tidak bisa diubah atau dihapus dari aplikasi.</p>
+            <Link href={`/admin/audit?pengguna=${a.id}`} className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-gray-600 hover:text-primary">Semua tindakan akun ini di Jejak Audit <i className="ri-arrow-right-line" aria-hidden /></Link>
+            <p className="mt-2 text-xs text-gray-500">Catatan audit hanya bisa ditambah, tidak bisa diubah atau dihapus dari aplikasi.</p>
           </Kartu>
         </div>
       </div>

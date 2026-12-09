@@ -8,12 +8,17 @@ import { AreaTeks, FormAksi, Isian, TombolKirim } from "@/components/form";
 import { KotakPutusan } from "@/components/putusan";
 import { Saring, SaringTanggal } from "@/components/saring";
 import { Daftar, Info, JudulHalaman, Kartu, Kosong, Lencana, Tertunda, TombolLink } from "@/components/ui";
+import { BilahAngka } from "@/components/ringkasan";
+import { Paginasi } from "@/components/data-induk";
+import { nomorHal } from "@/lib/paginasi";
+
+const PER_RITASE = 25;
 
 export const metadata = { title: "Insentif Driver" };
 
 const TGL = /^\d{4}-\d{2}-\d{2}$/;
 
-export default async function Insentif({ searchParams }: { searchParams: Promise<{ dari?: string; sampai?: string }> }) {
+export default async function Insentif({ searchParams }: { searchParams: Promise<{ dari?: string; sampai?: string; hal?: string }> }) {
   const sp = await searchParams;
   const hari = hariIni();
   // Saringan tidak sah diabaikan dan diberitahukan, tidak ditebak.
@@ -34,6 +39,11 @@ export default async function Insentif({ searchParams }: { searchParams: Promise
   const berlaku = d.ritase.filter((r) => r.status_ritase === "BERLAKU" || r.status_ritase === "KOREKSI_DIAJUKAN");
   const totalRit = berlaku.reduce((a, r) => a + Number(r.jumlah_rit), 0);
   const kelola = punya(u, "konfigurasi.kelola");
+  const driver = new Set(berlaku.map((r) => r.driver_karyawan_id).filter(Boolean)).size;
+  const koreksiMenunggu = d.ritase.filter((r) => r.status_ritase === "KOREKSI_DIAJUKAN").length;
+  const periodeSiap = d.periode.filter((p) => p.status === "PERSIAPAN").length;
+  const hal = Math.min(nomorHal(sp.hal), Math.max(1, Math.ceil(d.ritase.length / PER_RITASE)));
+  const halaman = d.ritase.slice((hal - 1) * PER_RITASE, hal * PER_RITASE);
 
   return (
     <>
@@ -49,7 +59,15 @@ export default async function Insentif({ searchParams }: { searchParams: Promise
         </div>
       )}
 
-      <section aria-labelledby="judul-ritase" className="mb-8">
+      <BilahAngka item={[
+        { label: "Catatan ritase berlaku", nilai: berlaku.length, catatan: `${tanggal(dari)} – ${tanggal(sampai)}` },
+        { label: "Total rit", nilai: totalRit, catatan: "dari catatan berlaku" },
+        { label: "Driver tercatat", nilai: driver, catatan: "driver berbeda pada rentang ini" },
+        { label: "Koreksi menunggu", nilai: koreksiMenunggu, nada: koreksiMenunggu ? "peringatan" : "netral", catatan: `${angka(periodeSiap)} periode masih persiapan` },
+      ]} />
+
+      <div className="space-y-8">
+      <section aria-labelledby="judul-ritase" className="min-w-0">
         <h2 id="judul-ritase" className="mb-3 text-lg font-semibold text-primary">Ritase</h2>
         <Saring aksi="/insentif">
           <SaringTanggal name="dari" label="Dari tanggal" nilai={dari} />
@@ -61,24 +79,23 @@ export default async function Insentif({ searchParams }: { searchParams: Promise
           {d.ritase.length > berlaku.length && <> ({angka(d.ritase.length - berlaku.length)} dibatalkan/diganti tidak dihitung)</>}.
           {d.ritase.length >= 500 && " Ditampilkan 500 catatan terbaru; persempit tanggal untuk melihat sisanya."}
         </p>
-        <Daftar baris={d.ritase} kunci={(r) => r.id} href={(r) => `/insentif/ritase/${r.id}`}
+        <Daftar baris={halaman} kunci={(r) => r.id} href={(r) => `/insentif/ritase/${r.id}`}
           kolom={[
-            { judul: "Tanggal", isi: (r) => tanggal(r.tanggal) },
-            { judul: "Status", isi: (r) => <Lencana status={r.status_ritase} /> },
-            { judul: "Site", isi: (r) => r.site },
-            { judul: "Driver", lebar: "min-w-48", isi: (r) => <>{r.driver ?? "—"}{r.nomor_karyawan && <span className="block text-xs text-gray-500">{r.nomor_karyawan}</span>}</> },
-            { judul: "Unit", isi: (r) => r.unit },
+            { judul: "Tanggal", isi: (r) => <span className="whitespace-nowrap">{tanggal(r.tanggal)}</span> },
+            { judul: "Driver", isi: (r) => <>{r.driver ?? "—"}{r.nomor_karyawan && <span className="block text-xs text-gray-500">{r.nomor_karyawan}</span>}</> },
+            { judul: "Site · unit", isi: (r) => <>{r.site}<span className="block text-xs text-gray-500">{r.unit}</span></> },
             { judul: "Rit", kanan: true, isi: (r) => angka(r.jumlah_rit) },
             { judul: "Jam kerja", kanan: true, sembunyiHp: true, isi: (r) => (r.jam_kerja === null ? "—" : angka(r.jam_kerja)) },
             { judul: "Dicatat oleh", sembunyiHp: true, isi: (r) => <>{r.pencatat}<span className="block text-xs text-gray-500">{waktu(r.dibuat_pada)}</span></> },
-            { judul: "Catatan", sembunyiHp: true, isi: (r) => r.catatan ?? "—" },
+            { judul: "Status", isi: (r) => <Lencana status={r.status_ritase} /> },
           ]}
           kosong={<Kosong judul="Belum ada ritase pada rentang ini" ikon="ri-steering-2-line"
             aksi={punya(u, "ritase.buat") ? <TombolLink href="/insentif/ritase/baru" ikon="ri-add-line">Catat ritase</TombolLink> : undefined} />} />
+        <Paginasi total={d.ritase.length} hal={hal} perHalaman={PER_RITASE} dasar="/insentif" sp={{ ...sp, dari, sampai }} />
         <p className="mt-3 text-xs text-gray-500">Ritase yang sudah dicatat tidak diubah atau dihapus. Salah catat dikoreksi lewat halaman ritase (batalkan atau ubah), berlaku setelah disetujui orang lain.</p>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <Kartu judul="Periode insentif" id="periode">
           {d.periode.length ? (
             <ul className="divide-y divide-gray-100">
@@ -150,6 +167,7 @@ export default async function Insentif({ searchParams }: { searchParams: Promise
             </details>
           )}
         </Kartu>
+      </div>
       </div>
     </>
   );

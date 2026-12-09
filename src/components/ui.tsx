@@ -197,11 +197,13 @@ export interface Kolom<T> { judul: string; isi: (r: T) => ReactNode; kanan?: boo
  * Daftar responsif: tabel di layar lebar, kartu bertumpuk di HP.
  * Tidak ada gulir horizontal yang tidak disengaja.
  */
-export function Daftar<T>({ baris, kolom, kunci, href, kartu, kosong, judul, aksi, kaki }: {
+export function Daftar<T>({ baris, kolom, kunci, href, kartu, kosong, judul, aksi, kaki, padat }: {
   baris: T[]; kolom: Kolom<T>[]; kunci: (r: T) => string; href?: (r: T) => string;
   kartu?: (r: T) => ReactNode; kosong?: ReactNode;
   /** Judul kartu tabel (mis. "Barang (3)") — membuat tabel tampil seperti Kartu lain di halaman detail. */
   judul?: ReactNode; aksi?: ReactNode; kaki?: ReactNode;
+  /** Tabel lebar (laporan): sel lebih rapat agar lebih banyak kolom muat tanpa digeser. */
+  padat?: boolean;
 }) {
   if (!baris.length && !judul) return <>{kosong ?? <Kosong judul="Belum ada data" />}</>;
   if (!baris.length) return <Kartu judul={judul} aksi={aksi}><p className="text-sm text-gray-500">{kosong ?? "Belum ada data."}</p></Kartu>;
@@ -216,14 +218,14 @@ export function Daftar<T>({ baris, kolom, kunci, href, kartu, kosong, judul, aks
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-gray-100 bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
-              {kolom.map((k) => <th key={k.judul} className={cx("px-6 py-3 font-medium", k.kanan && "text-right", k.lebar)}>{k.judul}</th>)}
+              {kolom.map((k) => <th key={k.judul} className={cx(padat ? "px-3 py-3 first:pl-6 last:pr-6" : "px-6 py-3", "font-medium", k.kanan && "text-right", k.lebar)}>{k.judul}</th>)}
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
             {baris.map((r) => (
               <tr key={kunci(r)} className="text-gray-700 transition-colors hover:bg-gray-50">
                 {kolom.map((k, i) => (
-                  <td key={k.judul} className={cx("px-6 py-4 align-top", k.kanan && "angka text-right")}>
+                  <td key={k.judul} className={cx(padat ? "px-3 py-3 first:pl-6 last:pr-6" : "px-6 py-4", "align-top", k.kanan && "angka text-right")}>
                     {i === 0 && href ? <Link href={href(r)} className="font-semibold text-primary transition-colors hover:text-ktu-red">{k.isi(r)}</Link> : k.isi(r)}
                   </td>
                 ))}

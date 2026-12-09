@@ -70,7 +70,11 @@ export default async function HalamanLaporan({ params, searchParams }: { params:
           </div>
           {h.terpotong && <div className="mb-4"><Info nada="bahaya">Hanya {angka(BATAS_LAYAR)} baris pertama yang ditampilkan. Persempit periode atau saringan{punya(u, "ekspor") ? ", atau ekspor ke CSV" : ""}.</Info></div>}
           <Daftar<Record<string, unknown>> baris={h.baris} kunci={(r) => JSON.stringify([r[h.kolom[0].kunci], r[h.kolom[1].kunci], r[h.kolom[2].kunci], r[h.kolom[3]?.kunci ?? ""]])}
-            kolom={h.kolom.map((k) => ({ judul: k.judul, kanan: k.jenis === "angka", lebar: ["barang", "vendor", "dokumen"].includes(k.kunci) ? "min-w-48" : undefined, isi: (r) => format(r[k.kunci], k.jenis, k.kunci) }))}
+            padat kolom={h.kolom.map((k) => {
+              const panjang = ["barang", "vendor", "dokumen", "keterangan", "catatan", "alasan"].includes(k.kunci);
+              return { judul: k.judul, kanan: k.jenis === "angka", lebar: panjang ? "min-w-48" : "whitespace-nowrap",
+                isi: (r: Record<string, unknown>) => (panjang ? format(r[k.kunci], k.jenis, k.kunci) : <span className="whitespace-nowrap">{format(r[k.kunci], k.jenis, k.kunci)}</span>) };
+            })}
             kosong={<Kosong judul="Tidak ada data untuk saringan ini" teks="Ubah periode atau saringan." ikon="ri-bar-chart-box-line" />} />
           {h.keterangan.length > 0 && (
             <ul className={cx("mt-5 space-y-1 text-sm text-gray-500")}>{h.keterangan.map((t) => <li key={t} className="flex gap-2"><i className="ri-information-line mt-0.5" aria-hidden />{t}</li>)}</ul>
