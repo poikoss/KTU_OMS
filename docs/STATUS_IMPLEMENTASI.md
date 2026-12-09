@@ -14,7 +14,7 @@ Acuan: `~/Documents/KTU/PROJECT_SPEC.md`, `SYSTEM_ARCHITECTURE.md` (Revisi 3), `
 
 | Pemeriksaan | Hasil |
 |---|---|
-| Unit + integrasi (`npx vitest run`) | **230/230 lulus**, 21 berkas (putaran staging: + gerbang staging, opsi koneksi DB, migrasi 018 di `rls-r1.test.ts`, ringkasan insentif Beranda, label aktivitas). Termasuk `rls-r1.test.ts` dan `regresi-penuh.test.ts` |
+| Unit + integrasi (`npx vitest run`) | **269/269 lulus**, 26 berkas (putaran Dashboard Laporan, 2026-12-10: + `periode-laporan`, `grafik-hanya-laporan`, `integrasi/analitik`). Termasuk `rls-r1.test.ts` dan `regresi-penuh.test.ts` |
 | TypeScript (`npx tsc --noEmit`) | Bersih |
 | ESLint (`npx eslint .`) | Bersih |
 | Build produksi (`npx next build`) | Berhasil, 47 halaman |
@@ -39,7 +39,7 @@ PASS = berfungsi dan teruji sampai database. PARTIAL = bagian inti berfungsi, ad
 |---|---|---|
 | Masuk, MFA, sesi, penguncian | **PASS** | MFA wajib Admin & Manajemen; kunci akun & batas per IP; sesi dihapus saat nonaktif/reset; reset password oleh Admin dengan password sementara. Sejak 015: langkah sebelum identitas lewat fungsi `auth_*` sempit; hash/secret tidak terbaca lewat kueri biasa; sesi "lolos MFA" hanya bisa dibuat setelah kode diverifikasi database |
 | Akun & Akses, penugasan persetujuan | **PASS** | Tidak bisa memberi diri sendiri kewenangan (kini juga di database); perubahan tercatat; Karyawan tidak bisa mengubah peran/akun sendiri lewat SQL |
-| Beranda (dasbor) & Arahan Manajemen | **PASS** | Bagian & angka sesuai izin dan cakupan site; grafik tren |
+| Beranda (dasbor) & Arahan Manajemen | **PASS** | Bagian & angka sesuai izin dan cakupan site. Sejak 2026-12-10 **tanpa grafik**: tren 6 bulan tampil sebagai tabel angka (+ tautan ke Dashboard Laporan); proporsi karyawan per site sebagai jumlah + persen |
 | Data Induk (barang, site, gudang, satuan, kategori, vendor) | **PASS** | Tidak bisa dihapus; kode permanen; pengaman nonaktif bila masih dipakai |
 | Stok (masuk, keluar, koreksi, pembalikan, riwayat) | **PASS** | Ledger tidak bisa diubah; koreksi lewat maker-checker; konkurensi teruji. Label status stok menunggu Q-INV-4 |
 | Distribusi (Surat Jalan) | **PARTIAL** | Buat/kirim/terima/batal berfungsi, rollback & konkurensi teruji. Belum ada: lampiran dokumen pendukung; langkah "Diperiksa/Diketahui" menunggu Q-DIST-1/2 |
@@ -47,7 +47,7 @@ PASS = berfungsi dan teruji sampai database. PARTIAL = bagian inti berfungsi, ad
 | Karyawan | **PASS** | Data pribadi (L4) di tabel terpisah dengan RLS, termasking, membuka nilai asli tercatat. Tabel `karyawan` kini juga ber-RLS (migrasi 014) |
 | Persetujuan | **PASS** | Konsisten dengan menu; antrean per penugasan. Sejak 017, untuk semua jenis dokumen database menegakkan: pemutus = pengguna saat ini, bukan pembuat, ditugaskan untuk site dokumen; hanya kolom keputusan yang bisa diubah |
 | Insentif Driver | **PARTIAL** | Ritase, koreksi (maker-checker), batas waktu koreksi, periode & penutupan berfungsi. **Perhitungan nilai insentif sengaja nonaktif** (`PERHITUNGAN_AKTIF=false`) sampai Q-INC divalidasi; timesheet terpisah belum ada |
-| Laporan & Ekspor | **PASS** | Ekspor butuh izin `ekspor` dan tercatat; harga hanya untuk pemegang izin harga |
+| Laporan & Ekspor | **PASS** | Ekspor butuh izin `ekspor` dan tercatat; harga hanya untuk pemegang izin harga. **Dashboard Laporan** (`/laporan`) = satu-satunya tempat grafik: ringkasan operasional, pengadaan (status, nilai sebelum PPN, median waktu proses), persediaan (per baris pergerakan, per site/gudang, barang paling sering keluar), distribusi, SDM (tenaga kerja; rit tercatat tanpa rupiah), perbandingan periode & bulan ke bulan. Saringan tanggal/site/gudang/kategori/pembanding teruji mengubah angka; pembanding yang sebagian sebelum catatan pertama tidak dihitung perubahannya. **Kehadiran: TIDAK TERSEDIA** (belum ada modul/tabel absensi) — ditampilkan sebagai empty state. Aturan "grafik hanya di /laporan" dijaga `tests/unit/grafik-hanya-laporan.test.ts` & `tests/browser/laporan-dasbor-ui.ts` |
 | Impor Excel/CSV | **PASS** | Staging, karantina per baris, konfirmasi Admin, transaksi utuh/rollback, makro & rumus ditolak |
 | Jejak Audit | **PARTIAL** | Tidak bisa diubah/dihapus; penyamaran rahasia; sejak migrasi 013 tidak bisa ditulis atas nama orang lain. Belum: rantai hash & peran database audit terpisah (lihat §4 R2) |
 | Pengaturan | **PASS** | Perubahan wajib dasar keputusan KTU; nilai pending tetap "Sementara" |
