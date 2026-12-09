@@ -29,7 +29,7 @@ export async function FormMutasi({ jenis }: { jenis: "MASUK" | "KELUAR" }) {
           <Kartu judul="Barang">
             <BarisEditor barang={d.barang} mode="qty" />
           </Kartu>
-          <BilahAksi><TombolLink href="/stok" gaya="garis" className="min-h-12">Batal</TombolLink><TombolKirim besar><i className="ri-save-3-line" aria-hidden /> Simpan {masuk ? "barang masuk" : "barang keluar"}</TombolKirim></BilahAksi>
+          <BilahAksi><TombolLink href="/stok" gaya="garis" className="min-h-12 px-4 sm:px-6">Batal</TombolLink><TombolKirim besar><i className="ri-save-3-line" aria-hidden /> Simpan {masuk ? "barang masuk" : "barang keluar"}</TombolKirim></BilahAksi>
         </FormAksi>
       )}
     </>

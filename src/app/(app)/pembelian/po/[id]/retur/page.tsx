@@ -31,7 +31,7 @@ export default async function Retur({ params, searchParams }: { params: Promise<
               <input name={`qty.${x.id}`} type="number" step="any" min="0" max={Number(x.qty_baik)} inputMode="decimal" placeholder="0" aria-label="Jumlah retur" className={`${kelasIsian} angka`} /></li>;
           })}</ul>
         </Kartu>
-        <BilahAksi><TombolLink href={`/pembelian/po/${id}`} gaya="garis" className="min-h-12">Batal</TombolLink><TombolKirim besar>Ajukan retur</TombolKirim></BilahAksi>
+        <BilahAksi><TombolLink href={`/pembelian/po/${id}`} gaya="garis" className="min-h-12 px-4 sm:px-6">Batal</TombolLink><TombolKirim besar>Ajukan retur</TombolKirim></BilahAksi>
       </FormAksi>
     </>
   );

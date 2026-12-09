@@ -56,7 +56,7 @@ export default async function Terima({ params }: { params: Promise<{ id: string 
             })}</ul>
           </Kartu>
           <AreaTeks label="Catatan penerimaan" name="catatan" rows={2} />
-          <BilahAksi><TombolLink href={`/pembelian/po/${id}`} gaya="garis" className="min-h-12">Batal</TombolLink><TombolKirim besar>Simpan penerimaan</TombolKirim></BilahAksi>
+          <BilahAksi><TombolLink href={`/pembelian/po/${id}`} gaya="garis" className="min-h-12 px-4 sm:px-6">Batal</TombolLink><TombolKirim besar>Simpan penerimaan</TombolKirim></BilahAksi>
         </FormAksi>
       )}
     </>

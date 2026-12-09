@@ -62,9 +62,10 @@ export function JudulHalaman({ judul, sub, aksi, kembali, status }: { judul: Rea
 export function BilahAksi({ children, catatan }: { children: ReactNode; catatan?: ReactNode }) {
   return (
     <div className="sticky bottom-0 z-20 -mx-4 border-t border-gray-200 bg-white/95 px-4 py-3 backdrop-blur pb-aman sm:-mx-6 sm:px-6 lg:mx-0 lg:rounded-2xl lg:border lg:shadow-md">
-      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-gray-500">{catatan}</p>
-        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center">{children}</div>
+      <div className="flex items-center justify-between gap-3">
+        {catatan ? <p className="hidden text-xs text-gray-500 sm:block">{catatan}</p> : <span className="hidden sm:block" />}
+        {/* HP: satu baris, tombol terakhir (aksi utama) mengisi sisa lebar agar bilah tetap pendek. */}
+        <div className="flex w-full items-center gap-3 sm:w-auto [&>*:last-child]:flex-1 sm:[&>*:last-child]:flex-none">{children}</div>
       </div>
     </div>
   );

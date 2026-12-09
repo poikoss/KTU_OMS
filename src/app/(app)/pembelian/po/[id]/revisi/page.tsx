@@ -50,7 +50,7 @@ export default async function Revisi({ params }: { params: Promise<{ id: string 
             <Isian label="Total tertulis (Rp)" name="totalTertulis" type="number" step="any" />
           </div>
         </Kartu>
-        <BilahAksi><TombolLink href={`/pembelian/po/${id}`} gaya="garis" className="min-h-12">Batal</TombolLink><TombolKirim besar>Ajukan revisi</TombolKirim></BilahAksi>
+        <BilahAksi><TombolLink href={`/pembelian/po/${id}`} gaya="garis" className="min-h-12 px-4 sm:px-6">Batal</TombolLink><TombolKirim besar>Ajukan revisi</TombolKirim></BilahAksi>
       </FormAksi>
     </>
   );

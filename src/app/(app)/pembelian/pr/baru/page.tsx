@@ -24,7 +24,7 @@ export default async function Baru() {
           <div className="mt-4"><AreaTeks label="Keperluan" name="keperluan" placeholder="mis. servis rutin unit DT-xx" /></div>
         </Kartu>
         <Kartu judul="Barang yang diminta"><BarisEditor barang={d.barang} mode="permintaan" boleLuarMaster /></Kartu>
-        <BilahAksi><TombolLink href="/pembelian/pr" gaya="garis" className="min-h-12">Batal</TombolLink><TombolKirim besar>Ajukan permintaan</TombolKirim></BilahAksi>
+        <BilahAksi><TombolLink href="/pembelian/pr" gaya="garis" className="min-h-12 px-4 sm:px-6">Batal</TombolLink><TombolKirim besar>Ajukan permintaan</TombolKirim></BilahAksi>
       </FormAksi>
     </>
   );
