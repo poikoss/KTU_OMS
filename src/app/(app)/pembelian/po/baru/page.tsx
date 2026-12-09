@@ -49,7 +49,7 @@ export default async function Baru({ searchParams }: { searchParams: Promise<{ p
             </div>
           </div>
         </Kartu>
-        <BilahAksi><TombolLink href="/pembelian/po" gaya="garis" className="min-h-12">Batal</TombolLink><TombolKirim besar>Ajukan PO untuk persetujuan</TombolKirim></BilahAksi>
+        <BilahAksi><TombolLink href="/pembelian/po" gaya="garis" className="min-h-12 px-4 sm:px-6">Batal</TombolLink><TombolKirim besar>Ajukan PO untuk persetujuan</TombolKirim></BilahAksi>
       </FormAksi>
     </>
   );

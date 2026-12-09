@@ -95,7 +95,7 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
     punya(u, "pr.buat") && { href: "/pembelian/pr/baru", label: "Buat Permintaan Barang", ikon: "ri-file-list-3-line" },
     punya(u, "po.buat") && { href: "/pembelian/po/baru", label: "Buat Purchase Order", ikon: "ri-shopping-bag-3-line" },
     punya(u, "karyawan.kelola") && { href: "/karyawan/baru", label: "Tambah Karyawan", ikon: "ri-user-add-line" },
-    punya(u, "ritase.buat") && { href: "/insentif/ritase", label: "Catat Ritase", ikon: "ri-steering-2-line" },
+    punya(u, "ritase.buat") && { href: "/insentif/ritase/baru", label: "Catat Ritase", ikon: "ri-steering-2-line" },
     punya(u, "stok.lihat") && { href: "/stok", label: "Cek Sisa Stok", ikon: "ri-stack-line" },
     punya(u, "akun.kelola") && { href: "/admin/akun", label: "Kelola Akun", ikon: "ri-shield-user-line" },
   ].filter((t): t is { href: string; label: string; ikon: string } => !!t && sudahAda(t.href)).slice(0, 4);

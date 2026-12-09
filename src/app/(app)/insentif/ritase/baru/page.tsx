@@ -29,7 +29,7 @@ export default async function CatatRitase() {
               <Isian label="Jam kerja" name="jamKerja" type="number" inputMode="decimal" min={0} max={24} step="0.25" />
             </div>
             <AreaTeks label="Catatan" name="catatan" rows={2} maxLength={500} />
-            <BilahAksi><TombolLink href="/insentif" gaya="garis" className="min-h-12">Batal</TombolLink><TombolKirim besar><i className="ri-save-3-line" aria-hidden /> Simpan ritase</TombolKirim></BilahAksi>
+            <BilahAksi><TombolLink href="/insentif" gaya="garis" className="min-h-12 px-4 sm:px-6">Batal</TombolLink><TombolKirim besar><i className="ri-save-3-line" aria-hidden /> Simpan ritase</TombolKirim></BilahAksi>
           </FormAksi>
         </Kartu>
       )}

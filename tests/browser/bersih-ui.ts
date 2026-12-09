@@ -5,6 +5,13 @@ import { masuk, ENV } from "../e2e/bantu";
 (async () => {
   const db = new Client({ host: "127.0.0.1", port: Number(ENV.PG_PORT), user: "ktu_owner", password: ENV.KTU_OWNER_PASSWORD, database: "ktu_oms" });
   await db.connect();
+  // Pembersihan dipicu kiriman formulir paling sering sekali per jam per proses server (JEDA_BERSIH_MS di src/lib/halaman.ts).
+  // Bila sudah berjalan < 1 jam lalu, uji ini tidak bisa membuktikan apa pun: laporkan TIDAK DIUJI (bukan lulus), jangan sisipkan token.
+  const terakhir = (await db.query("SELECT max(waktu) AS w FROM audit_log WHERE aksi = 'sistem.bersih_kunci_aksi'")).rows[0].w as Date | null;
+  if (terakhir && Date.now() - new Date(terakhir).getTime() < 60 * 60 * 1000) {
+    console.log(`TIDAK DIUJI pembersihan terakhir ${new Date(terakhir).toISOString()} (< 1 jam); jalankan ulang setelah jeda atau setelah server dev dimulai ulang`);
+    await db.end(); process.exit(2);
+  }
   const uid = (await db.query("SELECT id FROM pengguna WHERE login_id = 'gudang.demo'")).rows[0].id;
   const lama = randomUUID();
   await db.query("INSERT INTO kunci_aksi (kunci, pengguna_id, dibuat_pada) VALUES ($1,$2, now() - interval '8 days')", [lama, uid]);

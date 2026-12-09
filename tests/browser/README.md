@@ -19,8 +19,9 @@ NODE_PATH=node_modules npx tsx tests/browser/<skrip>.ts
 | `akun-rls-ui.ts` | Buat akun, salah password, ganti password, keluar, MFA Manajemen | Ya: akun uji `uji.rlsui*`/`uji.rlsmgr*` baru setiap kali |
 | `koreksi-ritase-ui.ts`, `koreksi-ritase-mgr.ts`, `periode-ui.ts`, `batas-ui.ts`, `insentif-ui.ts` | Alur insentif driver | Ya: data `UJI-*` sintetis |
 | `kirim-ganda-ui.ts`, `reset-ui.ts`, `impor-reset-ui.ts` | Klik ganda, reset formulir | Ya: data `UJI-*` sintetis |
-| `bersih-ui.ts`, `cek-kunci-ui.ts` | Pembersihan `kunci_aksi` | Ya: satu `kunci_aksi` kedaluwarsa |
+| `bersih-ui.ts`, `cek-kunci-ui.ts` | Pembersihan `kunci_aksi` (`bersih-ui` keluar kode 2 = TIDAK DIUJI bila pembersihan sudah jalan < 1 jam) | Ya: satu `kunci_aksi` kedaluwarsa |
 | `id-salah-ui.ts` | Semua rute detail menjawab 404 (bukan 500) untuk ID tidak sah/tidak ada | Tidak |
+| `tautan-ui.ts` | 7 peran: semua tautan internal yang terlihat (2 tingkat) tidak 404/500 | Tidak (hanya GET) |
 | `probe-http.ts` | Header keamanan (server dev) | Tidak |
 | `probe-prod.ts`, `probe-csrf.ts` | Header & CSRF pada build produksi lokal (`BASE=`, bawaan port 3100) | Tidak (CSRF harus ditolak) |
 

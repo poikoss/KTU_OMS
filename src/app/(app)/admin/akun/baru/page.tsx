@@ -24,7 +24,7 @@ export default async function BuatAkun() {
               <Pilihan label="Data karyawan" name="karyawanId" kosong="— Tidak dihubungkan —" opsi={tanpaAkun.map((x) => ({ nilai: x.id, label: `${x.nama}${x.nomor_karyawan ? ` (${x.nomor_karyawan})` : ""}` }))}
                 petunjuk="Hanya karyawan aktif yang belum punya akun." />
             </div>
-            <BilahAksi><TombolLink href="/admin/akun" gaya="garis" className="min-h-12">Batal</TombolLink><TombolKirim besar><i className="ri-user-add-line" aria-hidden /> Buat akun</TombolKirim></BilahAksi>
+            <BilahAksi><TombolLink href="/admin/akun" gaya="garis" className="min-h-12 px-4 sm:px-6">Batal</TombolLink><TombolKirim besar><i className="ri-user-add-line" aria-hidden /> Buat akun</TombolKirim></BilahAksi>
           </FormAksi>
         </Kartu>
         <div className="space-y-4">

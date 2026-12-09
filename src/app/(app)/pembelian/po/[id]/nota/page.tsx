@@ -38,7 +38,7 @@ export default async function Nota({ params, searchParams }: { params: Promise<{
               </div></li>;
           })}</ul>
         </Kartu>
-        <BilahAksi><TombolLink href={`/pembelian/po/${id}`} gaya="garis" className="min-h-12">Batal</TombolLink><TombolKirim besar>Simpan nota</TombolKirim></BilahAksi>
+        <BilahAksi><TombolLink href={`/pembelian/po/${id}`} gaya="garis" className="min-h-12 px-4 sm:px-6">Batal</TombolLink><TombolKirim besar>Simpan nota</TombolKirim></BilahAksi>
       </FormAksi>
     </>
   );

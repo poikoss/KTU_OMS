@@ -56,7 +56,7 @@ export default async function Faktur({ params }: { params: Promise<{ id: string 
             </div>
           </div>
         </Kartu>
-        <BilahAksi><TombolLink href={`/pembelian/po/${id}`} gaya="garis" className="min-h-12">Batal</TombolLink><TombolKirim besar>Simpan faktur</TombolKirim></BilahAksi>
+        <BilahAksi><TombolLink href={`/pembelian/po/${id}`} gaya="garis" className="min-h-12 px-4 sm:px-6">Batal</TombolLink><TombolKirim besar>Simpan faktur</TombolKirim></BilahAksi>
       </FormAksi>
     </>
   );

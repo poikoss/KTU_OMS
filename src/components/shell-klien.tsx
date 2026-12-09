@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { cx, tombolBulat } from "./ui";
 import { aksiKeluar } from "@/app/aksi/auth";
 import { PenampungToast } from "./toast";
@@ -49,7 +49,8 @@ export function GrupLipat({ judul, hrefs, lipat, children }: { judul: string; hr
   let pilihan: boolean | undefined;
   try { const v = JSON.parse(simpanan)[judul]; if (typeof v === "boolean") pilihan = v; } catch { /* abaikan */ }
   const buka = !lipat || memuatAktif || (pilihan ?? false);
-  const id = `grup-${judul.replace(/\W+/g, "-").toLowerCase()}`;
+  // Menu dirender dua kali (sidebar & laci HP): id harus unik per instance.
+  const id = `grup-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const ubah = () => {
     try { const s = JSON.parse(localStorage.getItem(KUNCI_GRUP) ?? "{}"); s[judul] = !buka; localStorage.setItem(KUNCI_GRUP, JSON.stringify(s)); } catch { /* abaikan */ }
     window.dispatchEvent(new Event(KUNCI_GRUP));
