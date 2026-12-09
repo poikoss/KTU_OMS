@@ -82,7 +82,10 @@ async function main() {
   console.log(diisi ? "  data sintetis diisi" : "  data sintetis dilewati (database sudah berisi pengguna)");
 }
 
-main().then(() => console.log("Selesai. Lanjutkan: npm run staging:verifikasi")).catch((e) => {
+main().then(() => {
+  if (process.argv.includes("--periksa-saja")) console.log("Selesai (periksa saja). Untuk menerapkan: jalankan ulang tanpa --periksa-saja.");
+  else console.log("Selesai. Lanjutkan: npm run staging:verifikasi");
+}).catch((e) => {
   console.error(`GAGAL: ${(e as Error).message}`);
   process.exit(1);
 });
