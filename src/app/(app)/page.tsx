@@ -321,7 +321,7 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
 
       {/* Baris 3: kartu ringkasan per bidang, tinggi seragam */}
       {ringkas.length > 0 && (
-        <div className={cx("grid gap-5 md:grid-cols-2", ringkas.length >= 3 && "xl:grid-cols-4", ringkas.length === 3 && "xl:grid-cols-3")}>{ringkas}</div>
+        <div className={cx("grid gap-5 md:grid-cols-2", ringkas.length === 3 ? "xl:grid-cols-3" : ringkas.length >= 4 ? "xl:grid-cols-4" : "")}>{ringkas}</div>
       )}
 
       {/* Baris 4: pergerakan stok + aktivitas */}
