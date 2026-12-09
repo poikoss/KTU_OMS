@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { muat } from "@/lib/halaman";
 import { punya } from "@/lib/izin";
 import { Salah } from "@/lib/galat";
@@ -23,24 +23,25 @@ const NAMA_SATUAN: Record<Satuan, string> = { day: "hari", week: "minggu", month
 
 // ----------------------------------------------------------------------------- definisi metrik
 // Satu daftar dipakai untuk kartu KPI dan tabel perbandingan, jadi label, definisi, dan rumusnya selalu sama.
-interface Metrik { kunci: string; label: string; ket: string; format: Format; sumber: Sumber; nilai: (a: AngkaPeriode) => number | null | undefined }
+/** ket = definisi lengkap (tabel perbandingan); ringkas = keterangan pendek dan seragam di kartu KPI. */
+interface Metrik { kunci: string; label: string; ringkas: string; ket: string; format: Format; sumber: Sumber; nilai: (a: AngkaPeriode) => number | null | undefined }
 const rasio = (a: number | undefined, b: number | undefined, kali = 1) => (a === undefined || b === undefined ? undefined : b > 0 ? (a / b) * kali : null);
 const METRIK: Metrik[] = [
-  { kunci: "stokMasuk", label: "Pergerakan stok masuk", ket: "baris barang masuk (bukan unit)", format: "angka", sumber: "stok", nilai: (a) => a.stokMasuk },
-  { kunci: "stokKeluar", label: "Pergerakan stok keluar", ket: "baris barang keluar (bukan unit)", format: "angka", sumber: "stok", nilai: (a) => a.stokKeluar },
-  { kunci: "prDibuat", label: "Permintaan barang (PR)", ket: "PR bertanggal dalam periode", format: "angka", sumber: "pr", nilai: (a) => a.prDibuat },
-  { kunci: "poTerbit", label: "PO terbit", ket: "disetujui terbit dalam periode", format: "angka", sumber: "po", nilai: (a) => a.poTerbit },
-  { kunci: "nilaiPembelian", label: "Nilai pembelian", ket: "subtotal baris PO terbit, sebelum PPN & biaya; tanpa PO dibatalkan", format: "rupiah", sumber: "po", nilai: (a) => a.nilaiPembelian },
-  { kunci: "medianPrKePo", label: "Median PR → PO terbit", ket: "dari tanggal PR ke tanggal PO disetujui", format: "hari", sumber: "po", nilai: (a) => a.medianPrKePo },
-  { kunci: "medianPoKeTerima", label: "Median PO terbit → barang datang", ket: "sampai penerimaan pertama", format: "hari", sumber: "po", nilai: (a) => a.medianPoKeTerima },
-  { kunci: "sjDikirim", label: "Surat jalan dikirim", ket: "menurut waktu kirim", format: "angka", sumber: "sj", nilai: (a) => a.sjDikirim },
-  { kunci: "sjDiterima", label: "Surat jalan diterima", ket: "menurut waktu terima di site", format: "angka", sumber: "sj", nilai: (a) => a.sjDiterima },
-  { kunci: "sjTepat", label: "Diterima tanpa selisih", ket: "porsi SJ diterima yang jumlah terimanya sama dengan kirim", format: "persen", sumber: "sj", nilai: (a) => rasio(a.sjDiterimaTanpaSelisih, a.sjDiterima, 100) },
-  { kunci: "medianJamKirim", label: "Median waktu kirim → terima", ket: "untuk SJ yang diterima dalam periode", format: "jam", sumber: "sj", nilai: (a) => a.medianJamKirim },
-  { kunci: "rit", label: "Rit tercatat", ket: "catatan berlaku; bukan dasar insentif", format: "angka", sumber: "rit", nilai: (a) => a.rit },
-  { kunci: "ritPerCatatan", label: "Rata-rata rit per catatan", ket: "jumlah rit ÷ catatan ritase (satu driver, satu hari)", format: "angka", sumber: "rit", nilai: (a) => rasio(a.rit, a.catatanRit) },
-  { kunci: "driverRit", label: "Driver tercatat", ket: "driver berbeda yang punya catatan ritase", format: "angka", sumber: "rit", nilai: (a) => a.driverRit },
-  { kunci: "karyawanMasuk", label: "Karyawan masuk", ket: "menurut tanggal masuk karyawan", format: "angka", sumber: null, nilai: (a) => a.karyawanMasuk },
+  { kunci: "stokMasuk", label: "Pergerakan stok masuk", ringkas: "baris barang, bukan unit", ket: "baris barang masuk (bukan unit)", format: "angka", sumber: "stok", nilai: (a) => a.stokMasuk },
+  { kunci: "stokKeluar", label: "Pergerakan stok keluar", ringkas: "baris barang, bukan unit", ket: "baris barang keluar (bukan unit)", format: "angka", sumber: "stok", nilai: (a) => a.stokKeluar },
+  { kunci: "prDibuat", label: "Permintaan barang (PR)", ringkas: "PR bertanggal dalam periode", ket: "PR bertanggal dalam periode", format: "angka", sumber: "pr", nilai: (a) => a.prDibuat },
+  { kunci: "poTerbit", label: "PO terbit", ringkas: "PO disetujui dalam periode", ket: "disetujui terbit dalam periode", format: "angka", sumber: "po", nilai: (a) => a.poTerbit },
+  { kunci: "nilaiPembelian", label: "Nilai pembelian", ringkas: "subtotal PO terbit, sebelum PPN", ket: "subtotal baris PO terbit, sebelum PPN & biaya; tanpa PO dibatalkan", format: "rupiah", sumber: "po", nilai: (a) => a.nilaiPembelian },
+  { kunci: "medianPrKePo", label: "Median PR → PO terbit", ringkas: "tanggal PR → PO disetujui", ket: "dari tanggal PR ke tanggal PO disetujui", format: "hari", sumber: "po", nilai: (a) => a.medianPrKePo },
+  { kunci: "medianPoKeTerima", label: "Median PO terbit → barang datang", ringkas: "PO terbit → penerimaan pertama", ket: "sampai penerimaan pertama", format: "hari", sumber: "po", nilai: (a) => a.medianPoKeTerima },
+  { kunci: "sjDikirim", label: "Surat jalan dikirim", ringkas: "menurut waktu kirim", ket: "menurut waktu kirim", format: "angka", sumber: "sj", nilai: (a) => a.sjDikirim },
+  { kunci: "sjDiterima", label: "Surat jalan diterima", ringkas: "menurut waktu terima di site", ket: "menurut waktu terima di site", format: "angka", sumber: "sj", nilai: (a) => a.sjDiterima },
+  { kunci: "sjTepat", label: "Diterima tanpa selisih", ringkas: "jumlah terima = jumlah kirim", ket: "porsi SJ diterima yang jumlah terimanya sama dengan kirim", format: "persen", sumber: "sj", nilai: (a) => rasio(a.sjDiterimaTanpaSelisih, a.sjDiterima, 100) },
+  { kunci: "medianJamKirim", label: "Median waktu kirim → terima", ringkas: "SJ diterima dalam periode", ket: "untuk SJ yang diterima dalam periode", format: "jam", sumber: "sj", nilai: (a) => a.medianJamKirim },
+  { kunci: "rit", label: "Rit tercatat", ringkas: "bukan dasar insentif", ket: "catatan berlaku; bukan dasar insentif", format: "angka", sumber: "rit", nilai: (a) => a.rit },
+  { kunci: "ritPerCatatan", label: "Rata-rata rit per catatan", ringkas: "per driver per hari", ket: "jumlah rit ÷ catatan ritase (satu driver, satu hari)", format: "angka", sumber: "rit", nilai: (a) => rasio(a.rit, a.catatanRit) },
+  { kunci: "driverRit", label: "Driver tercatat", ringkas: "driver dengan catatan ritase", ket: "driver berbeda yang punya catatan ritase", format: "angka", sumber: "rit", nilai: (a) => a.driverRit },
+  { kunci: "karyawanMasuk", label: "Karyawan masuk", ringkas: "menurut tanggal masuk", ket: "menurut tanggal masuk karyawan", format: "angka", sumber: null, nilai: (a) => a.karyawanMasuk },
 ];
 const metrik = (k: string) => METRIK.find((m) => m.kunci === k)!;
 
@@ -51,18 +52,19 @@ function nilaiBanding(m: Metrik, d: DasborLaporan): { v: number | null | undefin
   return { v: lengkap === "tidak" ? null : m.nilai(d.angkaBanding), lengkap };
 }
 
-function TeksPerubahan({ kini, dulu, format, lengkap }: { kini: number | null | undefined; dulu: number | null | undefined; format: Format; lengkap: Kelengkapan }) {
+/** ringkas: teks pendek untuk kartu KPI (penjelasan tanda * cukup sekali di kotak info atas); tabel memakai teks lengkap. */
+function TeksPerubahan({ kini, dulu, format, lengkap, ringkas = false }: { kini: number | null | undefined; dulu: number | null | undefined; format: Format; lengkap: Kelengkapan; ringkas?: boolean }) {
   if (dulu === undefined) return null;
-  if (dulu === null) return <span className="text-gray-400">{lengkap === "tidak" ? "pembanding belum punya catatan" : "pembanding tidak tersedia"}</span>;
+  if (dulu === null) return <span className="text-gray-400">{ringkas ? "tanpa pembanding" : lengkap === "tidak" ? "pembanding belum punya catatan" : "pembanding tidak tersedia"}</span>;
   // Pembanding yang sebagian periodenya belum punya catatan tidak sebanding: perubahan tidak dihitung (hindari persen menyesatkan).
-  if (lengkap === "sebagian") return <span className="text-gray-400">tidak dibandingkan: data pembanding belum lengkap<sup>*</sup></span>;
+  if (lengkap === "sebagian") return <span className="text-gray-400">{ringkas ? "tidak dibandingkan" : "tidak dibandingkan: data pembanding belum lengkap"}<sup>*</sup></span>;
   const p = hitungPerubahan(kini ?? null, dulu);
   if (p.jenis === "tidak-ada") return <span className="text-gray-400">tidak dapat dibandingkan</span>;
   if (p.jenis === "sama") return <span className="text-gray-500">tidak berubah</span>;
   const naik = p.selisih > 0;
   const selisih = `${naik ? "+" : "−"}${formatNilai(Math.abs(p.selisih), format === "persen" ? "angka" : format)}${format === "persen" ? " poin" : ""}`;
   return (
-    <span className="inline-flex items-center gap-1 text-gray-600">
+    <span className="inline-flex flex-wrap items-baseline gap-x-1 text-gray-600">
       <i className={naik ? "ri-arrow-up-line" : "ri-arrow-down-line"} aria-hidden />
       <span className="sr-only">{naik ? "naik" : "turun"}</span>
       {p.jenis === "baru" || format === "persen" ? selisih : `${naik ? "+" : "−"}${formatNilai(Math.abs(p.persen), "persen")} (${selisih})`}
@@ -71,16 +73,47 @@ function TeksPerubahan({ kini, dulu, format, lengkap }: { kini: number | null | 
   );
 }
 
-function KPI({ m, d }: { m: Metrik; d: DasborLaporan }) {
+/** Nominal dianggap panjang bila tidak muat nyaman di kartu setengah lebar ponsel (mis. "Rp 259.939.221"). */
+const PANJANG = 9;
+
+/** Kartu angka KPI. Kartu adalah container query agar angka besar bisa menyesuaikan lebar kartu (lihat .angka-pas). */
+function KartuAngka({ label, nilai, ket, lebar, children }: { label: string; nilai: string; ket: string; lebar?: boolean; children?: ReactNode }) {
+  return (
+    <div className={cx("@container flex h-full min-w-0 flex-col rounded-2xl bg-white p-4 shadow-md sm:p-5", lebar && "@max-lg/kpi:col-span-2")}>
+      {/* Di kartu sempit (ponsel) label disediakan 2 baris agar angka kartu yang bersebelahan tetap sejajar. */}
+      <p className="text-sm leading-snug text-gray-500 @max-[12rem]:min-h-[2lh]">{label}</p>
+      <p className="angka angka-pas mt-1 text-2xl font-bold text-primary [--ukuran-angka:var(--text-2xl)] sm:text-3xl sm:[--ukuran-angka:var(--text-3xl)]" style={{ "--n-angka": nilai.length } as CSSProperties}>{nilai}</p>
+      <p className="mt-1 text-xs leading-snug text-gray-500">{ket}</p>
+      {children && <p className="mt-auto pt-3 text-xs leading-snug">{children}</p>}
+    </div>
+  );
+}
+
+function KPI({ m, d, lebar }: { m: Metrik; d: DasborLaporan; lebar?: boolean }) {
   const kini = m.nilai(d.angka);
   if (kini === undefined) return null;
   const b = nilaiBanding(m, d);
   return (
-    <div className="flex h-full flex-col rounded-2xl bg-white p-4 shadow-md sm:p-5">
-      <p className="text-sm text-gray-500">{m.label}</p>
-      <p className="angka mt-1 text-2xl font-bold text-primary sm:text-3xl">{formatNilai(kini, m.format)}</p>
-      <p className="mt-1 text-xs text-gray-500">{m.ket}</p>
-      {d.banding && <p className="mt-auto pt-3 text-xs"><TeksPerubahan kini={kini} dulu={b.v} format={m.format} lengkap={b.lengkap} /></p>}
+    <KartuAngka label={m.label} nilai={formatNilai(kini, m.format)} ket={m.ringkas} lebar={lebar}>
+      {d.banding && <TeksPerubahan kini={kini} dulu={b.v} format={m.format} lengkap={b.lengkap} ringkas />}
+    </KartuAngka>
+  );
+}
+
+/**
+ * Grid kartu KPI. Jumlah kolom mengikuti lebar area isi (bukan lebar layar, karena sidebar ikut memakan ruang):
+ * 2 kolom, lalu 4 kolom bila area ≥ 48rem. Di area sempit (ponsel) kartu bernominal panjang memakai satu baris penuh,
+ * dan kartu terakhir ikut melebar bila barisnya tersisa satu.
+ */
+function GridKPI({ kartu }: { kartu: { kunci: string; nilai: string; isi: (lebar: boolean) => ReactNode }[] }) {
+  if (!kartu.length) return null;
+  const panjang = kartu.map((k) => k.nilai.length > PANJANG);
+  const slot = kartu.length + panjang.filter(Boolean).length;
+  return (
+    <div className="@container/kpi">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 @3xl/kpi:grid-cols-4">
+        {kartu.map((k, i) => <Fragment key={k.kunci}>{k.isi(panjang[i] || (i === kartu.length - 1 && slot % 2 === 1))}</Fragment>)}
+      </div>
     </div>
   );
 }
@@ -223,10 +256,10 @@ function Isi({ d, f }: { d: DasborLaporan; f: SaringanLaporan }) {
   // Ember pertama/terakhir yang terpotong batas periode (mis. bulan berjalan) disebut di subjudul grafik tren.
   const tidakGenap = d.deret.filter((x) => emberTidakGenap(x.awal, f.satuan, r)).map((x) => labelEmberPanjang(x.awal, f.satuan, r));
   const catatanEmber = tidakGenap.length ? ` Belum genap satu ${per}: ${tidakGenap.join(" dan ")}.` : "";
-  const kpi = (kunci: string[]) => {
-    const isi = kunci.filter((k) => metrik(k).nilai(d.angka) !== undefined).map((k) => <KPI key={k} m={metrik(k)} d={d} />);
-    return isi.length ? <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">{isi}</div> : null;
-  };
+  const kpi = (kunci: string[]) => <GridKPI kartu={kunci.filter((k) => metrik(k).nilai(d.angka) !== undefined).map((k) => {
+    const m = metrik(k);
+    return { kunci: k, nilai: formatNilai(m.nilai(d.angka), m.format), isi: (lebar: boolean) => <KPI m={m} d={d} lebar={lebar} /> };
+  })} />;
   const sebagian = d.banding && METRIK.some((m) => m.sumber && m.nilai(d.angka) !== undefined && kelengkapanData(d.awal[m.sumber], d.banding!) === "sebagian");
 
   const aktivitas = keTitik(d.deret, f.satuan, r, {
@@ -357,14 +390,15 @@ function Isi({ d, f }: { d: DasborLaporan; f: SaringanLaporan }) {
           </KartuGrafik>
           {b.karyawan && d.rincian.karyawanStatus && (
             <>
-              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-                {[["Karyawan aktif", d.rincian.karyawanStatus.aktif, "posisi saat ini"], ["Karyawan nonaktif", d.rincian.karyawanStatus.nonaktif, "posisi saat ini"],
-                  ["Aktif tanpa site", d.rincian.karyawanStatus.tanpaSite, "belum ditempatkan"]].map(([l, v, k]) => (
-                  <div key={l as string} className="rounded-2xl bg-white p-4 shadow-md sm:p-5"><p className="text-sm text-gray-500">{l}</p>
-                    <p className="angka mt-1 text-2xl font-bold text-primary sm:text-3xl">{formatNilai(v as number, "angka")}</p><p className="mt-1 text-xs text-gray-500">{k}</p></div>
-                ))}
-                <KPI m={metrik("karyawanMasuk")} d={d} />
-              </div>
+              <GridKPI kartu={[
+                ...([["Karyawan aktif", d.rincian.karyawanStatus.aktif, "posisi saat ini"], ["Karyawan nonaktif", d.rincian.karyawanStatus.nonaktif, "posisi saat ini"],
+                  ["Aktif tanpa site", d.rincian.karyawanStatus.tanpaSite, "belum ditempatkan"]] as const).map(([l, v, k]) => {
+                  const nilai = formatNilai(v, "angka");
+                  return { kunci: l, nilai, isi: (lebar: boolean) => <KartuAngka label={l} nilai={nilai} ket={k} lebar={lebar} /> };
+                }),
+                ...(metrik("karyawanMasuk").nilai(d.angka) !== undefined ? [{ kunci: "karyawanMasuk", nilai: formatNilai(metrik("karyawanMasuk").nilai(d.angka), "angka"),
+                  isi: (lebar: boolean) => <KPI m={metrik("karyawanMasuk")} d={d} lebar={lebar} /> }] : []),
+              ]} />
               <div className="grid gap-5 lg:grid-cols-2">
                 <KartuGrafik judul="Karyawan aktif per site" sub="Posisi saat ini (tidak dipengaruhi rentang tanggal).">
                   {d.rincian.karyawanSite?.length ? <GrafikBatang baris={keBatang(d.rincian.karyawanSite, ["nilai"])} seri={[{ kunci: "nilai", label: "Karyawan aktif" }]} format="angka" judul="Karyawan aktif per site" kolomLabel="Site" />
@@ -394,11 +428,12 @@ function Isi({ d, f }: { d: DasborLaporan; f: SaringanLaporan }) {
         </Bagian>
       )}
 
-      {/* 6. Perbandingan periode */}
+      {/* 6. Perbandingan periode. Pembungkus gulir tabel diberi `relative` agar elemen sr-only (absolute) ikut terpotong area gulir
+          dan tidak melebarkan halaman di ponsel. */}
       <Bagian id="perbandingan" judul="Perbandingan periode" sub="Perubahan nilai dan persentase, dengan periode yang dibandingkan tertulis jelas.">
         <Kartu judul={d.banding ? `Periode terpilih vs pembanding` : "Periode terpilih"}>
           {d.banding ? (
-            <div className="overflow-x-auto">
+            <div className="relative overflow-x-auto">
               <table className="w-full text-sm">
                 <caption className="mb-3 text-left text-xs text-gray-500">
                   {tanggal(f.dari)} – {tanggal(f.sampai)} dibandingkan dengan {tanggal(d.banding.dari)} – {tanggal(d.banding.sampai)} ({f.banding === "tahun-lalu" ? "periode sama tahun lalu" : "periode sepanjang ini tepat sebelumnya"}).
@@ -445,7 +480,7 @@ function BulanKeBulan({ d, f }: { d: DasborLaporan; f: SaringanLaporan }) {
   const akhirBulan = (awal: string) => { const [y, m] = awal.split("-").map(Number); return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); };
   return (
     <Kartu judul="Perbandingan bulan ke bulan">
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full min-w-[40rem] text-sm">
           <caption className="mb-3 text-left text-xs text-gray-500">Bulan kalender penuh yang bersinggungan dengan periode. Perubahan = terhadap bulan sebelumnya; tidak dihitung untuk bulan berjalan (s.d. {tanggal(f.sampai)}) dan bila bulan sebelumnya belum punya catatan lengkap.</caption>
           <thead><tr className="border-b border-gray-200 text-left text-xs text-gray-500"><th scope="col" className="py-2 font-medium">Bulan</th>

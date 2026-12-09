@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 /*
  * Komponen dasar halaman internal, mengikuti kelas Noisecore (index.html & js/app.js):
@@ -167,13 +167,15 @@ export function Kosong({ judul, teks, aksi, ikon = "ri-inbox-line" }: { judul: s
 /** Kartu angka (pola .membership-card Noisecore: terangkat saat hover; varian gelap = kartu "Pro"). */
 export function Statistik({ label, nilai, ikon, href, catatan, aksen = false }: { label: string; nilai: ReactNode; ikon: string; href?: string; catatan?: string; aksen?: boolean }) {
   const isi = (
-    <div className={cx("group relative h-full rounded-2xl p-4 shadow-md transition-[transform,box-shadow] duration-300 sm:p-6",
+    <div className={cx("@container group relative h-full min-w-0 rounded-2xl p-4 shadow-md transition-[transform,box-shadow] duration-300 sm:p-6",
       aksen ? "bg-primary text-white" : "bg-white text-primary", href && "hover:-translate-y-1 hover:shadow-xl")}>
       <div className="flex items-start justify-between gap-2">
-        <p className={cx("text-xs leading-snug sm:text-sm", aksen ? "text-gray-300" : "text-gray-500")}>{label}</p>
+        <p className={cx("min-w-0 text-xs leading-snug sm:text-sm", aksen ? "text-gray-300" : "text-gray-500")}>{label}</p>
         <span className={cx("flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-base transition-colors sm:h-10 sm:w-10 sm:text-lg", aksen ? "bg-white/10 text-white" : "bg-gray-100 text-primary group-hover:text-ktu-red")}><i className={ikon} aria-hidden /></span>
       </div>
-      <p className="angka mt-1 text-3xl font-bold sm:text-4xl">{nilai}</p>
+      {/* Angka mengecil hanya bila tidak muat di lebar kartu (lihat .angka-pas). */}
+      <p className="angka angka-pas mt-1 text-3xl font-bold [--ukuran-angka:var(--text-3xl)] sm:text-4xl sm:[--ukuran-angka:var(--text-4xl)]"
+        style={typeof nilai === "string" ? ({ "--n-angka": nilai.length } as CSSProperties) : undefined}>{nilai}</p>
       {catatan && <p className={cx("mt-2 text-xs sm:text-sm", aksen ? "text-gray-300" : "text-gray-500")}>{catatan}</p>}
     </div>
   );
@@ -217,7 +219,7 @@ export function Daftar<T>({ baris, kolom, kunci, href, kartu, kosong, judul, aks
           <h2 className="text-lg font-semibold text-primary">{judul}</h2>{aksi}
         </header>
       )}
-      <div className={cx("hidden overflow-x-auto md:block", !judul && "rounded-2xl bg-white shadow-md")}>
+      <div className={cx("relative hidden overflow-x-auto md:block", !judul && "rounded-2xl bg-white shadow-md")}>
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-gray-100 bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
