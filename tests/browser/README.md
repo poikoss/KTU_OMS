@@ -22,6 +22,7 @@ NODE_PATH=node_modules npx tsx tests/browser/<skrip>.ts
 | `bersih-ui.ts`, `cek-kunci-ui.ts` | Pembersihan `kunci_aksi` (`bersih-ui` keluar kode 2 = TIDAK DIUJI bila pembersihan sudah jalan < 1 jam) | Ya: satu `kunci_aksi` kedaluwarsa |
 | `id-salah-ui.ts` | Semua rute detail menjawab 404 (bukan 500) untuk ID tidak sah/tidak ada | Tidak |
 | `tautan-ui.ts` | 7 peran: semua tautan internal yang terlihat (2 tingkat) tidak 404/500 | Tidak (hanya GET) |
+| `buat-po-ui.ts` | Menyiapkan PO sintetis DIAJUKAN (Purchasing) lalu mencetak `PO_ID` untuk `putus-po-ui` | Ya: satu PO contoh |
 | `probe-http.ts` | Header keamanan (server dev) | Tidak |
 | `probe-prod.ts`, `probe-csrf.ts` | Header & CSRF pada build produksi lokal (`BASE=`, bawaan port 3100) | Tidak (CSRF harus ditolak) |
 

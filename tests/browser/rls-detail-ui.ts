@@ -32,7 +32,9 @@ const cek = (n: string, ok: boolean, info = "") => hasil.push(`${ok ? "LULUS" : 
   await m.goto("/persetujuan");
   const ant = await m.locator("main").innerText();
   const nPO = Number((await db.query("SELECT count(*) FROM po_revisi WHERE status = 'DIAJUKAN'")).rows[0].count);
-  cek("Manajemen (HP): antrean Persetujuan memuat ajuan PO", nPO === 0 || /Purchase order|PO-/i.test(ant), `ajuan PO di DB: ${nPO}`);
+  // Tanpa ajuan PO di DB, pemeriksaan ini tidak membuktikan apa pun: laporkan TIDAK DIUJI, bukan LULUS.
+  if (nPO === 0) hasil.push("TIDAK DIUJI Manajemen (HP): antrean Persetujuan memuat ajuan PO — tidak ada ajuan PO berstatus DIAJUKAN di DB");
+  else cek("Manajemen (HP): antrean Persetujuan memuat ajuan PO", /Purchase order|PO-/i.test(ant), `ajuan PO di DB: ${nPO}`);
   const bl = await buka("beli.demo");
   await bl.goto("/pembelian/vendor");
   cek("Purchasing: daftar vendor tampil", (await bl.locator("main table tbody tr, main li").count()) > 0);
