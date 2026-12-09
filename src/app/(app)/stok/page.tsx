@@ -4,7 +4,7 @@ import { daftarSaldo } from "@/lib/services/stok";
 import { gudangUntuk } from "@/lib/services/master";
 import { punya } from "@/lib/izin";
 import { angka, tanggal } from "@/lib/format";
-import { Daftar, JudulHalaman, TombolLink, Tertunda, cx } from "@/components/ui";
+import { Daftar, JudulHalaman, TombolLink, Tertunda, cx, kelasTombol } from "@/components/ui";
 import { Saring, SaringPilih, SaringTeks } from "@/components/saring";
 
 export const metadata = { title: "Sisa Stok" };
@@ -18,7 +18,10 @@ export default async function SisaStok({ searchParams }: { searchParams: Promise
         aksi={<>
           {punya(u, "stok.masuk.buat") && <TombolLink href="/stok/masuk" gaya="garis" ikon="ri-inbox-archive-line">Barang masuk</TombolLink>}
           {punya(u, "stok.keluar.buat") && <TombolLink href="/stok/keluar" gaya="garis" ikon="ri-inbox-unarchive-line">Barang keluar</TombolLink>}
-          <TombolLink href={`/api/ekspor/stok${sp.gudang ? `?gudang=${sp.gudang}` : ""}`} gaya="halus" ikon="ri-download-2-line">CSV</TombolLink>
+          {/* Unduhan berkas: <a download> biasa, BUKAN <Link> — Link di-prefetch otomatis di build produksi. */}
+          <a href={`/api/ekspor/stok${sp.gudang ? `?gudang=${sp.gudang}` : ""}`} className={kelasTombol("halus")} download>
+            <i className="ri-download-2-line" aria-hidden /> CSV
+          </a>
         </>} />
       <Saring>
         <SaringTeks name="cari" label="Cari barang" nilai={sp.cari} placeholder="Nama, kode, part number" />
