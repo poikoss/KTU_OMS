@@ -52,38 +52,34 @@ function DaftarAktivitas({ data, tampilPelaku }: { data: { id: string; aksi: str
 }
 
 const SERI = [
-  { kunci: "masuk", label: "Stok masuk", warna: "bg-primary" },
-  { kunci: "keluar", label: "Stok keluar", warna: "bg-gray-400" },
-  { kunci: "sj_kirim", label: "SJ dikirim", warna: "bg-ktu-red" },
-  { kunci: "po_terbit", label: "PO terbit", warna: "bg-sky-600" },
+  { kunci: "masuk", label: "Stok masuk" },
+  { kunci: "keluar", label: "Stok keluar" },
+  { kunci: "sj_kirim", label: "SJ dikirim" },
+  { kunci: "po_terbit", label: "PO terbit" },
 ] as const;
 type Tren = { bulan: string; masuk: number; keluar: number; sj_kirim: number; po_terbit: number };
 
-/** Grafik batang berkelompok per bulan. Angka asli tersedia di tabel tersembunyi untuk pembaca layar. */
-function GrafikTren({ tren, puncak }: { tren: Tren[]; puncak: number }) {
+/**
+ * Ringkasan 6 bulan dalam bentuk tabel angka (Beranda tidak memakai grafik; grafiknya ada di Dashboard Laporan).
+ * Bulan berjalan ditandai karena belum genap sebulan.
+ */
+function TabelTren({ tren }: { tren: Tren[] }) {
+  const kini = tren[tren.length - 1]?.bulan;
   return (
-    <div>
-      <ul className="mb-4 flex flex-wrap gap-x-5 gap-y-1 text-xs text-gray-600" aria-hidden>
-        {SERI.map((s) => <li key={s.kunci} className="flex items-center gap-1.5"><span className={cx("h-2.5 w-2.5 rounded-sm", s.warna)} />{s.label}</li>)}
-      </ul>
-      <div className="flex h-48 items-end gap-2 border-b border-gray-200 sm:gap-4" aria-hidden>
-        {tren.map((t) => (
-          <div key={t.bulan} className="flex h-full min-w-0 flex-1 items-end justify-center gap-0.5 sm:gap-1">
-            {SERI.map((s) => {
-              const v = Number(t[s.kunci]);
-              return <span key={s.kunci} title={`${s.label}: ${angka(v)}`} className={cx("block w-full max-w-4 rounded-t-sm", s.warna, v === 0 && "opacity-0")} style={{ height: `${Math.max(v ? 3 : 0, (v / puncak) * 100)}%` }} />;
-            })}
-          </div>
-        ))}
-      </div>
-      <div className="mt-2 flex gap-2 sm:gap-4" aria-hidden>
-        {tren.map((t) => <span key={t.bulan} className="flex-1 text-center text-xs text-gray-500">{BULAN[Number(t.bulan.slice(5)) - 1]}</span>)}
-      </div>
-      <div className="sr-only"><table>
-        <caption>Tren 6 bulan: jumlah transaksi/dokumen per bulan</caption>
-        <thead><tr><th>Bulan</th>{SERI.map((s) => <th key={s.kunci}>{s.label}</th>)}</tr></thead>
-        <tbody>{tren.map((t) => <tr key={t.bulan}><td>{BULAN[Number(t.bulan.slice(5)) - 1]} {t.bulan.slice(0, 4)}</td>{SERI.map((s) => <td key={s.kunci}>{angka(Number(t[s.kunci]))}</td>)}</tr>)}</tbody>
-      </table></div>
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[28rem] text-sm">
+        <caption className="sr-only">Ringkasan 6 bulan: jumlah transaksi/dokumen per bulan</caption>
+        <thead><tr className="border-b border-gray-200 text-left text-xs text-gray-500"><th scope="col" className="py-2 font-medium">Bulan</th>
+          {SERI.map((s) => <th key={s.kunci} scope="col" className="py-2 pl-3 text-right font-medium">{s.label}</th>)}</tr></thead>
+        <tbody className="divide-y divide-gray-100">
+          {tren.map((t) => (
+            <tr key={t.bulan}>
+              <th scope="row" className="py-2 text-left font-medium text-primary">{BULAN[Number(t.bulan.slice(5)) - 1]} {t.bulan.slice(0, 4)}{t.bulan === kini && <span className="ml-2 text-xs font-normal text-gray-500">berjalan</span>}</th>
+              {SERI.map((s) => <td key={s.kunci} className="angka py-2 pl-3 text-right tabular-nums">{angka(Number(t[s.kunci]))}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -115,7 +111,6 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
   const ajuanSayaMenunggu = r.ajuanSaya.filter((a) => a.status === "DIAJUKAN").length;
   const pimpinan = u.peran !== "KARYAWAN";
   const tren = r.tren?.some((t) => t.masuk || t.keluar || t.sj_kirim || t.po_terbit) ? r.tren : undefined;
-  const puncak = Math.max(1, ...(tren ?? []).flatMap((t) => [t.masuk, t.keluar, t.sj_kirim, t.po_terbit]));
 
   // Angka utama mengikuti peran: pimpinan → gambaran perusahaan, karyawan → pekerjaannya sendiri.
   const stat = [
@@ -184,9 +179,10 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
             <p className="mb-2 text-xs font-medium uppercase tracking-wider text-gray-500">Per site (aktif)</p>
             <ul className="space-y-2">
               {r.karyawan.perSite.map((s) => (
-                <li key={s.site} className="text-sm">
-                  <div className="flex justify-between gap-3"><span className="truncate text-gray-600">{s.site}</span><span className="angka font-medium">{angka(s.jumlah)}</span></div>
-                  <span className="mt-1 block h-1 rounded-full bg-gray-100"><span className="block h-1 rounded-full bg-primary" style={{ width: `${(s.jumlah / Math.max(1, r.karyawan!.aktif)) * 100}%` }} /></span>
+                <li key={s.site} className="flex justify-between gap-3 text-sm">
+                  <span className="truncate text-gray-600">{s.site}</span>
+                  <span className="shrink-0"><span className="angka font-medium">{angka(s.jumlah)}</span>
+                    <span className="angka ml-2 text-xs text-gray-500">{r.karyawan!.aktif > 0 ? `${Math.round((s.jumlah / r.karyawan!.aktif) * 100)}%` : "—"}</span></span>
                 </li>
               ))}
             </ul>
@@ -239,7 +235,7 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
           <h1 className="mt-1 text-2xl font-bold text-primary">{sapa}, {u.nama.split(" ")[0]}.</h1>
           <p className="mt-1 text-sm text-gray-600">
             {u.peran === "ADMIN" ? "Gambaran seluruh operasional, akun, dan aktivitas sistem. Anda tetap tidak bisa menyetujui dokumen buatan sendiri." :
-              u.peran === "MANAJEMEN" ? "Ringkasan operasional, tren, dan dokumen yang menunggu keputusan Anda." : "Pekerjaan Anda, status pengajuan, dan akses cepat ke modul yang diizinkan."}
+              u.peran === "MANAJEMEN" ? "Ringkasan operasional dan dokumen yang menunggu keputusan Anda. Grafik & analisis ada di Dashboard Laporan." : "Pekerjaan Anda, status pengajuan, dan akses cepat ke modul yang diizinkan."}
           </p>
         </div>
         {tugas.length > 0 && (
@@ -349,8 +345,9 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
         <div className="grid gap-5 lg:grid-cols-3">
           {r.tren !== undefined && (
             <Kartu className={cx("h-full min-w-0", !(r.distribusi && r.distribusi.diJalan.length > 0) ? "lg:col-span-3" : "lg:col-span-2")}
-              judul="Tren 6 bulan" aksi={<span className="text-xs text-gray-500">jumlah transaksi/dokumen per bulan, bukan unit</span>}>
-              {tren ? <GrafikTren tren={tren} puncak={puncak} /> : <Kosong judul="Belum ada transaksi dalam 6 bulan terakhir" ikon="ri-line-chart-line" />}
+              judul={<span className="block"><span className="block">Ringkasan 6 bulan</span><span className="mt-0.5 block text-xs font-normal text-gray-500">jumlah transaksi/dokumen per bulan, bukan unit</span></span>}
+              aksi={ke("/laporan") && <Link href="/laporan" className={tautanKecil}>Grafik & analisis →</Link>}>
+              {tren ? <TabelTren tren={tren} /> : <Kosong judul="Belum ada transaksi dalam 6 bulan terakhir" ikon="ri-file-list-3-line" />}
             </Kartu>
           )}
           {r.distribusi && r.distribusi.diJalan.length > 0 && (
