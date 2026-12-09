@@ -110,3 +110,26 @@ describe("Beranda: angka dari database & cakupan", () => {
     expect(d.perhatian.some((p) => p.kode === "mfa-belum")).toBe(r.rows[0].mfa > 0);
   });
 });
+
+describe("Beranda: ringkasan insentif (jumlah rit saja, tanpa nilai)", () => {
+  it("hanya untuk pemegang insentif.lihat; Timekeeper melihat rit miliknya bertambah; tanpa nilai rupiah", async () => {
+    const { catatRitase, daftarRitase } = await import("../../src/lib/services/insentif");
+    const tk = await sebagai("timekeeper.demo");
+    expect((await jalan(hr, dasbor)).insentif).toBeNull();
+    expect((await jalan(gudang, dasbor)).insentif).toBeNull();
+    const driver = await id("SELECT id FROM karyawan WHERE status_aktif = 'AKTIF' ORDER BY nama LIMIT 1");
+    const sebelum = (await jalan(tk, dasbor)).insentif!;
+    await jalan(tk, (k) => catatRitase(k, { tanggal: hari, siteId: sUtara, driverKaryawanId: driver, unit: `UJI-BERANDA-${Date.now() % 100000}`, jumlahRit: 5, jamKerja: 8 }));
+    const sesudah = (await jalan(tk, dasbor)).insentif!;
+    expect(sesudah.ritHariIni).toBe(sebelum.ritHariIni + 5);
+    expect(sesudah.catatanHariIni).toBe(sebelum.catatanHariIni + 1);
+    expect(sesudah.dicatatSayaHariIni).toBe(sebelum.dicatatSayaHariIni + 1);
+    // Sumber yang sama dengan halaman Insentif: catatan berlaku/koreksi diajukan, awal bulan s/d hari ini.
+    const awal = `${hari.slice(0, 8)}01`;
+    const daftar = await jalan(tk, (k) => daftarRitase(k, { dari: awal, sampai: hari }));
+    const berlaku = daftar.filter((r) => r.status_ritase === "BERLAKU" || r.status_ritase === "KOREKSI_DIAJUKAN");
+    expect(sesudah.ritBulan).toBe(berlaku.reduce((a, r) => a + Number(r.jumlah_rit), 0));
+    expect(sesudah.catatanBulan).toBe(berlaku.length);
+    expect(JSON.stringify(sesudah)).not.toMatch(/rupiah|nilai_insentif|tarif/i);
+  });
+});
