@@ -92,7 +92,7 @@ MFA berbeda, dan `KTU_LINGKUNGAN=production` (seed sintetis ditolak).
 | Perintah | Fungsi |
 |---|---|
 | `npm run staging:rahasia` | membuat `.env.staging.local` berisi rahasia acak (tidak menimpa, tidak mencetak nilai) |
-| `npm run staging:siapkan` | bootstrap peran `ktu_owner`/`ktu_app` (tanpa atribut istimewa) → 18 migrasi → seed sintetis. Berulang & aman; menolak port DB pengembangan lokal; TLS wajib untuk host non-lokal |
+| `npm run staging:siapkan -- --konfirmasi-ref <ref>` | **identitas target wajib dikonfirmasi** (ref harus sama dengan berkas env; menampilkan host/ref/versi/isi skema dulu; menolak skema berisi tabel asing; `--periksa-saja` tanpa perubahan). Lalu bootstrap peran `ktu_owner`/`ktu_app` (tanpa atribut istimewa) → 18 migrasi → seed sintetis. Berulang & aman; menolak port DB pengembangan lokal; TLS wajib untuk host non-lokal |
 | `npm run staging:verifikasi -- --rujukan <db>` | 19 cek: migrasi, atribut peran, RLS semua tabel, hak `anon`/`authenticated`/PUBLIC, `search_path` definer, kredensial tertutup, constraint valid, 109 FK tanpa yatim, data sintetis saja, pengaturan SEMENTARA, sidik skema identik dengan rujukan lokal, jumlah baris, **paritas RLS 7 akun demo × 50 tabel/view**, TLS terverifikasi |
 | `npx tsx scripts/staging/simulasi-supabase.ts …` | klaster lokal yang meniru susunan Supabase (peran `postgres` non-superuser, `anon`/`authenticated`/`service_role`, pgcrypto di `extensions`, default privileges) untuk uji tanpa infrastruktur |
 | `KTU_UJI_ENV_FILE=… KTU_UJI_URL=… npx tsx tests/browser/<uji>.ts` | menjalankan uji browser terhadap target lain (simulasi/staging) |
@@ -144,7 +144,8 @@ Cek skema dan keamanan tetap LULUS. Verifikasi jumlah baris ditujukan untuk stag
    - Unduh **CA certificate** → simpan di luar repo, isi `STAGING_DB_SSL_CA_FILE`.
 3. Di mesin lokal: `npm run staging:rahasia`, lalu isi `STAGING_ADMIN_URL` (session pooler, user `postgres.<ref>`),
    `STAGING_DB_HOST`, `STAGING_DB_USER_SUFFIX=.<ref>` **langsung di berkas** (bukan di chat).
-4. `npm run staging:siapkan` → `npm run staging:verifikasi` (harus 0 GAGAL; cek TLS harus LULUS).
+4. `npm run staging:siapkan -- --konfirmasi-ref <ref> --periksa-saja` → cocokkan host/ref/versi dengan dashboard →
+   `npm run staging:siapkan -- --konfirmasi-ref <ref>` → `npm run staging:verifikasi` (harus 0 GAGAL; cek TLS harus LULUS).
 5. **Vercel**: import repo, framework Next.js, Node 24, region `sin1` (dari `vercel.json`).
    - Env (scope **Production** saja): `DATABASE_URL` (ktu_app.<ref> @ :6543), `DATABASE_SSL_CA`, `DATABASE_POOL_MAX=3`,
      `MFA_ENC_KEY`, `KTU_LINGKUNGAN=staging`, `STAGING_GERBANG_USER`, `STAGING_GERBANG_SHA256` — tandai **Sensitive**.
@@ -160,3 +161,23 @@ Cek skema dan keamanan tetap LULUS. Verifikasi jumlah baris ditujukan untuk stag
 - Ekspor laporan > 4,5 MB akan ditolak Vercel (V7) — perlu paginasi/streaming bila data nyata besar.
 - `pg_dump` restore drill lokal TIDAK DIUJI (alat tidak tersedia).
 - Keputusan KTU yang menunggu (Q-INC, Q-INV-4, dll.) tetap SEMENTARA; staging tidak mengubahnya.
+
+## 10. Paket & biaya (perlu keputusan pemilik proyek)
+
+- **Vercel Hobby hanya untuk penggunaan non-komersial**; aplikasi internal perusahaan → **Vercel Pro** (berbayar per anggota tim).
+- Perlindungan bawaan Vercel ("Vercel Authentication", Standard Protection) tidak melindungi domain production
+  project; perlindungan semua deployment adalah fitur tambahan berbayar. Karena itu **gerbang staging aplikasi
+  (gagal-tertutup) adalah lapis wajib**, bukan pengganti opsional.
+- **Supabase Free**: project dijeda setelah ±1 minggu tanpa aktivitas, tanpa backup harian yang bisa dipulihkan
+  sendiri. **Supabase Pro**: backup harian, tidak dijeda (berbayar per bulan per organisasi + kompute).
+- Harga pasti: lihat halaman harga resmi Vercel & Supabase saat mendaftar (dapat berubah).
+
+## 11. Temuan saat persiapan (10 Des 2026)
+
+- `staging:siapkan` dijalankan ulang gagal "permission denied to alter role": sejak PG16 peran `postgres` non-superuser
+  tidak boleh menyebut `NOREPLICATION`/`NOBYPASSRLS` pada `ALTER ROLE`. Diperbaiki: ALTER hanya `LOGIN PASSWORD`;
+  atribut (termasuk REPLICATION) tetap diperiksa dan skrip berhenti bila ada yang istimewa. Diuji di simulasi PG 17.
+- Pengaman identitas diuji: tanpa `--konfirmasi-ref` ditolak, ref salah ditolak, `--periksa-saja` tanpa perubahan,
+  database dengan tabel asing ditolak sebelum perubahan apa pun.
+- Build Vercel tidak membutuhkan database: hanya `/_not-found`, `icon.png`, `manifest.webmanifest` yang dirender statis.
+
