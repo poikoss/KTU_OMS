@@ -12,7 +12,7 @@ export default async function Baru() {
   return (
     <>
       <JudulHalaman judul="Ajukan Penyesuaian Stok" kembali={{ href: "/stok/koreksi", label: "Koreksi Stok" }} />
-      <FormAksi aksi={aksiAjukanKoreksi}>
+      <FormAksi jagaPerubahan aksi={aksiAjukanKoreksi}>
         <Info>Isi <b>selisih</b>, bukan jumlah akhir. Contoh: catatan 10, hitung fisik 8 → isi −2. Pengajuan ini harus disetujui oleh orang lain yang berwenang.</Info>
         <Kartu judul="Keterangan">
           <div className="grid gap-4 sm:grid-cols-2">

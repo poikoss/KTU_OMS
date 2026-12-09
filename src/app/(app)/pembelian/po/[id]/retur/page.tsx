@@ -18,7 +18,7 @@ export default async function Retur({ params, searchParams }: { params: Promise<
   return (
     <>
       <JudulHalaman judul="Ajukan Retur ke Vendor" sub={`Dari penerimaan ${pn.nomor}`} kembali={{ href: `/pembelian/po/${id}`, label: po.nomor }} />
-      <FormAksi aksi={aksiAjukanRetur}>
+      <FormAksi jagaPerubahan aksi={aksiAjukanRetur}>
         <input type="hidden" name="poId" value={id} /><input type="hidden" name="penerimaanId" value={pn.id} />
         <Kartu judul="Retur">
           <div className="grid gap-4 sm:grid-cols-2"><Isian label="Tanggal" name="tanggal" type="date" wajib defaultValue={hariIni()} /></div>

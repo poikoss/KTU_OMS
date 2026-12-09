@@ -24,7 +24,7 @@ export default async function Terima({ params }: { params: Promise<{ id: string 
     <>
       <JudulHalaman judul="Terima Barang" sub={`${po.nomor} → ${po.site}`} kembali={{ href: `/pembelian/po/${id}`, label: po.nomor }} />
       {po.status !== "TERBIT" ? <Kosong judul="PO ini belum terbit atau sudah ditutup" /> : !d.gudang.length ? <Kosong judul="Anda tidak ditugaskan di gudang site tujuan PO ini" /> : (
-        <FormAksi aksi={aksiTerima} konfirmasi="Simpan penerimaan? Catatan ini permanen.">
+        <FormAksi jagaPerubahan aksi={aksiTerima} konfirmasi="Simpan penerimaan? Catatan ini permanen.">
           <input type="hidden" name="poId" value={id} />
           {!d.masukStok?.aktif && <Tertunda kode="Q-PO-5">Penerimaan dicatat di PO, tetapi <b>belum menambah stok gudang</b> sampai KTU memutuskan aturannya.</Tertunda>}
           <Info>Hitung barang yang benar-benar datang. Isi jumlah <b>baik</b> dan <b>ditolak</b> (rusak/salah). Bila lebih dari pesanan atau kurang dari surat jalan vendor, sistem akan menandainya untuk ditinjau.</Info>

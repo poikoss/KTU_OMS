@@ -17,7 +17,7 @@ export default async function Faktur({ params }: { params: Promise<{ id: string 
   return (
     <>
       <JudulHalaman judul="Catat Faktur Vendor" sub={`${po.nomor} · ${po.vendor ?? ""}`} kembali={{ href: `/pembelian/po/${id}`, label: po.nomor }} />
-      <FormAksi aksi={aksiCatatFaktur}>
+      <FormAksi jagaPerubahan aksi={aksiCatatFaktur}>
         <input type="hidden" name="poId" value={id} />
         <Info>Salin persis dari faktur vendor. Harga faktur boleh berbeda dari PO; perbedaan akan ditandai, bukan ditolak. Faktur baru berlaku setelah disetujui orang lain.</Info>
         <Kartu judul="Dokumen faktur">

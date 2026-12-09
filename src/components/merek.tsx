@@ -29,10 +29,3 @@ export function Ornamen({ className = "", warna = "currentColor" }: { className?
   );
 }
 
-export function Gelombang({ className = "" }: { className?: string }) {
-  return (
-    <span className={`gelombang ${className}`} aria-hidden>
-      <span /><span /><span /><span /><span /><span /><span />
-    </span>
-  );
-}

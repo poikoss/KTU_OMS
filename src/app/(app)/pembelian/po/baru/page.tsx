@@ -23,7 +23,7 @@ export default async function Baru({ searchParams }: { searchParams: Promise<{ p
     <>
       <JudulHalaman judul="Buat Purchase Order" kembali={{ href: "/pembelian/po", label: "Purchase Order" }}
         sub="PO baru berstatus menunggu persetujuan. Pembuat PO tidak bisa menyetujui PO-nya sendiri." />
-      <FormAksi aksi={aksiBuatPO}>
+      <FormAksi jagaPerubahan aksi={aksiBuatPO}>
         {d.dariPR && <Info>Barang diisi dari permintaan <b>{d.dariPR.nomor}</b>. Lengkapi harga sesuai kesepakatan dengan vendor.</Info>}
         <Kartu judul="Pesanan">
           <div className="grid gap-4 sm:grid-cols-2">

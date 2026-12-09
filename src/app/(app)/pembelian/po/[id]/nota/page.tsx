@@ -18,7 +18,7 @@ export default async function Nota({ params, searchParams }: { params: Promise<{
   return (
     <>
       <JudulHalaman judul="Catat Nota Kredit / Debit" sub={`Merujuk faktur ${f.nomor} (No. vendor ${f.nomor_faktur_vendor})`} kembali={{ href: `/pembelian/po/${id}`, label: po.nomor }} />
-      <FormAksi aksi={aksiCatatNota}>
+      <FormAksi jagaPerubahan aksi={aksiCatatNota}>
         <input type="hidden" name="poId" value={id} /><input type="hidden" name="fakturId" value={f.id} />
         <Kartu judul="Nota">
           <div className="grid gap-4 sm:grid-cols-3">

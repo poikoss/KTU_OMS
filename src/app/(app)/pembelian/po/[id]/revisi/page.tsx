@@ -19,7 +19,7 @@ export default async function Revisi({ params }: { params: Promise<{ id: string 
   return (
     <>
       <JudulHalaman judul={`Revisi ${po.nomor}`} sub={`Membuat revisi ${(po.revisi as R[]).length}. Versi lama tetap tersimpan dan berlaku sampai revisi disetujui.`} kembali={{ href: `/pembelian/po/${id}`, label: po.nomor }} />
-      <FormAksi aksi={aksiRevisiPO}>
+      <FormAksi jagaPerubahan aksi={aksiRevisiPO}>
         <input type="hidden" name="poId" value={id} />
         <Info>Jumlah tidak boleh lebih kecil dari barang yang sudah diterima baik. Untuk menghapus baris, isi jumlah 0.</Info>
         <AreaTeks label="Alasan revisi" name="alasan" wajib rows={2} />

@@ -23,6 +23,7 @@ NODE_PATH=node_modules npx tsx tests/browser/<skrip>.ts
 | `id-salah-ui.ts` | Semua rute detail menjawab 404 (bukan 500) untuk ID tidak sah/tidak ada | Tidak |
 | `tautan-ui.ts` | 7 peran: semua tautan internal yang terlihat (2 tingkat) tidak 404/500 | Tidak (hanya GET) |
 | `buat-po-ui.ts` | Menyiapkan PO sintetis DIAJUKAN (Purchasing) lalu mencetak `PO_ID` untuk `putus-po-ui` | Ya: satu PO contoh |
+| `jaga-ui.ts` | Peringatan perubahan belum disimpan muncul hanya bila isian diubah (3 formulir, dengan kontrol) | Tidak |
 | `probe-http.ts` | Header keamanan (server dev) | Tidak |
 | `probe-prod.ts`, `probe-csrf.ts` | Header & CSRF pada build produksi lokal (`BASE=`, bawaan port 3100) | Tidak (CSRF harus ditolak) |
 

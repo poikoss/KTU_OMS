@@ -13,7 +13,7 @@ export default async function Baru() {
     <>
       <JudulHalaman judul="Buat Surat Jalan" sub="Disimpan sebagai draf. Stok baru berkurang saat tombol Kirim ditekan." kembali={{ href: "/surat-jalan", label: "Surat Jalan" }} />
       {!d.gudang.length ? <Kosong judul="Anda tidak ditugaskan di gudang mana pun" /> : (
-        <FormAksi aksi={aksiBuatSJ}>
+        <FormAksi jagaPerubahan aksi={aksiBuatSJ}>
           <Kartu judul="Pengiriman">
             <div className="grid gap-4 sm:grid-cols-2">
               <Pilihan label="Dari gudang" name="gudangAsalId" wajib opsi={d.gudang.map((g) => ({ nilai: g.id, label: g.nama }))} kosong={d.gudang.length > 1 ? "— Pilih —" : null} />

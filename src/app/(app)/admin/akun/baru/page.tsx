@@ -14,7 +14,7 @@ export default async function BuatAkun() {
         sub="Sistem membuat password sementara. Pemilik akun wajib menggantinya saat pertama masuk." />
       <div className="grid gap-5 lg:grid-cols-3">
         <Kartu className="lg:col-span-2">
-          <FormAksi aksi={aksiBuatAkun} kosongkanSetelahBerhasil>
+          <FormAksi jagaPerubahan aksi={aksiBuatAkun} kosongkanSetelahBerhasil>
             <div className="grid gap-4 sm:grid-cols-2">
               <Isian label="ID login" name="loginId" wajib autoCapitalize="none" autoCorrect="off" spellCheck={false} pattern="[a-zA-Z0-9._\-]{3,40}"
                 placeholder="mis. budi.gudang" petunjuk="Huruf kecil, angka, titik, minus. 3–40 karakter. Tidak bisa diubah nanti." />

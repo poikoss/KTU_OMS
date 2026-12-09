@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { cx, tombolBulat } from "./ui";
@@ -12,6 +12,12 @@ function aktif(path: string, href: string) {
   if (h === "/") return path === "/";
   // Jalur yang lebih spesifik (mis. /stok/masuk) tidak ikut menyalakan /stok.
   return path === h || (path.startsWith(h + "/") && !["/stok"].includes(h));
+}
+
+/** Titik berdenyut saat halaman tujuan sedang dimuat (pengganti loading.tsx, yang akan mengubah 404 menjadi soft-404 200). */
+function TandaMuat() {
+  const { pending } = useLinkStatus();
+  return pending ? <><i className="ri-loader-4-line nav-muat animate-spin text-sm text-gray-400" aria-hidden /><span className="sr-only">Memuat…</span></> : null;
 }
 
 /** Tautan menu: teks abu-abu yang menggelap saat hover, seperti nav Noisecore; aktif ditandai garis merah KTU. */
@@ -27,6 +33,7 @@ export function NavTautan({ href, ikon, label, lencana = 0 }: { href: string; ik
         {lencana > 0 && <span className="nav-titik absolute -right-1 -top-0.5 hidden h-2 w-2 rounded-full bg-ktu-red ring-2 ring-white" aria-hidden />}
       </span>
       <span className="nav-label flex-1 truncate">{label}</span>
+      <TandaMuat />
       {lencana > 0 && <span className="nav-lencana flex h-5 min-w-5 items-center justify-center rounded-full bg-ktu-red px-1.5 text-xs text-white">{lencana}</span>}
     </Link>
   );

@@ -13,7 +13,7 @@ export default async function Baru() {
   return (
     <>
       <JudulHalaman judul="Catat Penawaran Vendor" kembali={{ href: "/pembelian/penawaran", label: "Penawaran" }} />
-      <FormAksi aksi={aksiBuatPenawaran}>
+      <FormAksi jagaPerubahan aksi={aksiBuatPenawaran}>
         <Kartu judul="Dokumen penawaran">
           <div className="grid gap-4 sm:grid-cols-2">
             <Pilihan label="Vendor" name="vendorId" wajib opsi={d.vendor.map((v) => ({ nilai: v.id, label: v.nama }))} />

@@ -15,7 +15,7 @@ export async function FormMutasi({ jenis }: { jenis: "MASUK" | "KELUAR" }) {
       <JudulHalaman judul={masuk ? "Catat Barang Masuk" : "Catat Barang Keluar"} kembali={{ href: "/stok", label: "Sisa Stok" }}
         sub={masuk ? "Untuk barang datang di luar PO (mis. pindahan, pengembalian). Barang dari PO dicatat di halaman PO." : "Barang diambil dari gudang. Stok tidak boleh menjadi minus."} />
       {!d.gudang.length ? <Kosong judul="Anda belum ditugaskan di gudang mana pun" teks="Minta Admin menambahkan gudang pada hak akses Anda." /> : (
-        <FormAksi aksi={aksiMutasi} konfirmasi="Simpan catatan ini? Catatan stok tidak bisa dihapus; kesalahan diperbaiki lewat koreksi yang disetujui.">
+        <FormAksi jagaPerubahan aksi={aksiMutasi} konfirmasi="Simpan catatan ini? Catatan stok tidak bisa dihapus; kesalahan diperbaiki lewat koreksi yang disetujui.">
           <input type="hidden" name="jenis" value={jenis} />
           <Kartu judul="Keterangan">
             <div className="grid gap-4 sm:grid-cols-2">

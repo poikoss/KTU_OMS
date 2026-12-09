@@ -15,7 +15,7 @@ export default async function Baru() {
   return (
     <>
       <JudulHalaman judul="Buat Permintaan Barang" kembali={{ href: "/pembelian/pr", label: "Permintaan Barang" }} />
-      <FormAksi aksi={aksiBuatPR}>
+      <FormAksi jagaPerubahan aksi={aksiBuatPR}>
         <Kartu judul="Keterangan">
           <div className="grid gap-4 sm:grid-cols-2">
             <Pilihan label="Untuk site" name="siteId" wajib opsi={site.map((s) => ({ nilai: s.id, label: s.nama }))} kosong={site.length > 1 ? "— Pilih site —" : null} />

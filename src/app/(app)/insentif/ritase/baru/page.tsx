@@ -16,7 +16,7 @@ export default async function CatatRitase() {
       {!d.site.length ? <Kosong judul="Anda belum ditugaskan di site mana pun" teks="Minta Admin menambahkan site pada hak akses Anda." /> : (
         <Kartu className="max-w-2xl">
           <div className="mb-4"><Tertunda kode="Q-INC">Identitas driver resmi belum ditetapkan; driver dipilih dari data karyawan aktif. Ritase yang dicatat tidak bisa diubah atau dihapus; salah catat dikoreksi lewat pengajuan yang disetujui orang lain.</Tertunda></div>
-          <FormAksi aksi={aksiCatatRitase} kosongkanSetelahBerhasil konfirmasi="Simpan ritase ini? Catatan tidak bisa diubah atau dihapus; koreksi butuh persetujuan.">
+          <FormAksi jagaPerubahan aksi={aksiCatatRitase} kosongkanSetelahBerhasil konfirmasi="Simpan ritase ini? Catatan tidak bisa diubah atau dihapus; koreksi butuh persetujuan.">
             <div className="grid gap-4 sm:grid-cols-2">
               <Isian label="Tanggal" name="tanggal" type="date" wajib defaultValue={hari} max={hari} />
               <Pilihan label="Site" name="siteId" wajib opsi={d.site.map((s) => ({ nilai: s.id, label: s.nama }))} kosong={d.site.length > 1 ? "— Pilih site —" : null} />
