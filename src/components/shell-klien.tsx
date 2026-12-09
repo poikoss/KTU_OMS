@@ -18,20 +18,23 @@ function aktif(path: string, href: string) {
 export function NavTautan({ href, ikon, label, lencana = 0 }: { href: string; ikon: string; label: string; lencana?: number }) {
   const on = aktif(usePathname(), href);
   return (
-    <Link href={href} aria-current={on ? "page" : undefined}
-      className={cx("group relative flex min-h-10 items-center gap-3 rounded-button px-3 text-sm transition-colors",
-        on ? "bg-gray-100 font-medium text-primary" : "text-gray-600 hover:text-primary")}>
+    <Link href={href} aria-current={on ? "page" : undefined} title={label}
+      className={cx("nav-tautan group relative flex min-h-9 items-center gap-3 rounded-button px-3 text-sm transition-colors",
+        on ? "bg-gray-100 font-medium text-primary" : "text-gray-600 hover:bg-gray-50 hover:text-primary")}>
       {on && <span className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-ktu-red" aria-hidden />}
-      <i className={cx(on ? ikon.replace("-line", "-fill") : ikon, "text-lg", on ? "text-ktu-red" : "text-gray-400 transition-colors group-hover:text-primary")} aria-hidden />
-      <span className="flex-1 truncate">{label}</span>
-      {lencana > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-ktu-red px-1.5 text-xs text-white">{lencana}</span>}
+      <span className="relative flex shrink-0">
+        <i className={cx(on ? ikon.replace("-line", "-fill") : ikon, "text-lg", on ? "text-ktu-red" : "text-gray-400 transition-colors group-hover:text-primary")} aria-hidden />
+        {lencana > 0 && <span className="nav-titik absolute -right-1 -top-0.5 hidden h-2 w-2 rounded-full bg-ktu-red ring-2 ring-white" aria-hidden />}
+      </span>
+      <span className="nav-label flex-1 truncate">{label}</span>
+      {lencana > 0 && <span className="nav-lencana flex h-5 min-w-5 items-center justify-center rounded-full bg-ktu-red px-1.5 text-xs text-white">{lencana}</span>}
     </Link>
   );
 }
 
 /**
  * Kerangka aplikasi. Satu tombol ☰:
- *  - layar lebar (≥1024px): membuka/menutup sidebar, keadaannya diingat di cookie;
+ *  - layar lebar (≥1024px): sidebar penuh ↔ rail ikon (label jadi tooltip), keadaannya diingat di cookie;
  *  - HP/tablet: membuka laci navigasi (pola #nc-drawer Noisecore) dari kiri.
  */
 export function Kerangka({ header, nav, sidebarTutup, children }: { header: ReactNode; nav: ReactNode; sidebarTutup: boolean; children: ReactNode }) {
@@ -71,10 +74,10 @@ export function Kerangka({ header, nav, sidebarTutup, children }: { header: Reac
 
       <div className="flex flex-1">
         {/* Sidebar desktop: bisa dilipat */}
-        <aside id="sidebar" aria-label="Navigasi" inert={tutup}
-          className={cx("tanpa-cetak sticky top-16 hidden h-[calc(100dvh-4rem)] shrink-0 overflow-hidden bg-white transition-[width] duration-300 ease-out lg:block",
-            tutup ? "w-0" : "w-64 border-r border-gray-100")}>
-          <div className="h-full w-64 overflow-y-auto px-4 py-6">{nav}</div>
+        <aside id="sidebar" aria-label="Navigasi" data-rail={tutup ? "ya" : undefined}
+          className={cx("sidebar tanpa-cetak sticky top-16 hidden h-[calc(100dvh-4rem)] shrink-0 overflow-hidden border-r border-gray-100 bg-white transition-[width] duration-300 ease-out lg:block",
+            tutup ? "w-[4.5rem]" : "w-64")}>
+          <div className={cx("sidebar-gulir h-full overflow-y-auto overflow-x-hidden py-5", tutup ? "w-[4.5rem] px-3" : "w-64 px-4")}>{nav}</div>
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
           <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-12 pt-8 sm:px-6 lg:px-8">{children}</main>

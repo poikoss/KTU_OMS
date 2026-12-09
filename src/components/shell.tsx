@@ -8,11 +8,12 @@ const LABEL_PERAN = { ADMIN: "Admin", MANAJEMEN: "Manajemen", KARYAWAN: "Karyawa
 
 function DaftarNav({ nav, jumlahAjuan }: { nav: GrupNav[]; jumlahAjuan: number }) {
   return (
-    <nav className="space-y-6" aria-label="Menu utama">
+    <nav className="space-y-5" aria-label="Menu utama">
       {nav.map((g) => (
         <div key={g.judul || "utama"}>
-          {g.judul && <p className="mb-2 px-3 text-xs font-medium uppercase tracking-wider text-gray-500">{g.judul}</p>}
-          <ul className="space-y-1">
+          {g.judul && <p className="nav-judul mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-gray-400">{g.judul}</p>}
+          {g.judul && <hr className="nav-garis mx-2 mb-2 hidden border-gray-100" aria-hidden />}
+          <ul className="space-y-0.5">
             {g.item.map((i) => (
               <li key={i.href}><NavTautan href={i.href} ikon={i.ikon} label={i.label} lencana={i.href === "/persetujuan" ? jumlahAjuan : 0} /></li>
             ))}

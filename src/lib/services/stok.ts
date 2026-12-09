@@ -173,7 +173,7 @@ export async function riwayatMutasi(k: Ktx, f: { gudangId?: string; barangId?: s
   return r.rows;
 }
 
-export async function daftarKoreksi(k: Ktx) {
+export async function daftarKoreksi(k: Ktx, f: { status?: string; cari?: string } = {}) {
   await wajibIzin(k, "stok.lihat");
   const cak = cakupanGudang(k.u, "stok.lihat", await semuaLokasi(k.db));
   const r = await k.db.query(
@@ -181,8 +181,18 @@ export async function daftarKoreksi(k: Ktx) {
             (SELECT count(*) FROM koreksi_stok_baris WHERE koreksi_id = ks.id) AS jumlah_baris
      FROM koreksi_stok ks JOIN gudang g ON g.id = ks.gudang_id JOIN pengguna_nama p ON p.id = ks.dibuat_oleh
      LEFT JOIN pengguna_nama q ON q.id = ks.diputus_oleh
-     WHERE ($1::uuid[] IS NULL OR ks.gudang_id = ANY($1)) ORDER BY ks.dibuat_pada DESC LIMIT 200`, [cak === "SEMUA" ? null : cak]);
+     WHERE ($1::uuid[] IS NULL OR ks.gudang_id = ANY($1)) AND ($2::text IS NULL OR ks.status = $2)
+       AND ($3::text IS NULL OR ks.nomor ILIKE '%'||$3||'%' OR ks.alasan ILIKE '%'||$3||'%' OR g.nama ILIKE '%'||$3||'%')
+     ORDER BY ks.dibuat_pada DESC LIMIT 200`, [cak === "SEMUA" ? null : cak, f.status || null, f.cari?.trim() || null]);
   return r.rows;
+}
+
+/** Jumlah koreksi stok per status dalam cakupan gudang yang sama seperti daftarKoreksi. */
+export async function ringkasKoreksi(k: Ktx): Promise<Record<string, number>> {
+  await wajibIzin(k, "stok.lihat");
+  const cak = cakupanGudang(k.u, "stok.lihat", await semuaLokasi(k.db));
+  const r = await k.db.query("SELECT status, count(*)::int AS n FROM koreksi_stok WHERE ($1::uuid[] IS NULL OR gudang_id = ANY($1)) GROUP BY status", [cak === "SEMUA" ? null : cak]);
+  return Object.fromEntries(r.rows.map((x) => [x.status, Number(x.n)]));
 }
 
 export async function detailKoreksi(k: Ktx, id: string) {

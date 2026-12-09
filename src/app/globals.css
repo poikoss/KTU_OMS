@@ -97,3 +97,15 @@ input[type="number"] { -moz-appearance: textfield; }
 }
 
 .pb-aman { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+
+/* Sidebar desktop mode rail: hanya ikon; label tetap ada sebagai title & nama aksesibel. */
+.sidebar[data-rail] .nav-lencana,
+.sidebar[data-rail] .nav-judul { display: none; }
+/* Label disembunyikan secara visual saja (seperti sr-only), agar pembaca layar tetap mendengarnya. */
+.sidebar[data-rail] .nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sidebar[data-rail] .nav-garis { display: block; }
+.sidebar[data-rail] .nav-titik { display: block; }
+.sidebar[data-rail] .nav-tautan { justify-content: center; padding-inline: 0; }
+
+/* Gulir sidebar tipis dan tenang. */
+.sidebar-gulir { scrollbar-width: thin; scrollbar-color: var(--color-ink-200) transparent; }
